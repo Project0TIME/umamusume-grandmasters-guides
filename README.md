@@ -19,3 +19,14 @@ Open [`index.html`](index.html) in a browser, then choose a tool. No build step 
 - [`outputs/tournament-odds.html`](outputs/tournament-odds.html) — attribute point calculator
 
 This is an unofficial fan-made guide. Umamusume and Grandmasters are referenced to identify the game and career this project supports.
+
+## About this project
+
+Both websites were created entirely with ChatGPT AI. I manually provided and refined the algorithm rules through ChatGPT, which helped implement them in the websites.
+
+## Development status and feedback
+
+- **Attribute Calculator:** Still in development. You may encounter bugs, and the interface still needs UI/UX improvements.
+- **Color Selection Algorithm:** Developed and available to use. Some calculation bugs may still occur.
+
+If you find a bug or have feedback about either website, contact me on Discord: **rameria**.
