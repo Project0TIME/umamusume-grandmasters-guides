@@ -200,7 +200,7 @@
     .choice-table-wrap { min-width: 0; overflow: hidden; border: 1px solid var(--line); border-radius: 10px; background: rgba(9, 17, 29, .45); }
     .choice-table { width: 100%; border-collapse: collapse; table-layout: fixed; }
     .choice-table caption { padding: 8px 9px; border-bottom: 1px solid var(--line); color: var(--text); text-align: left; font-size: 10px; font-weight: 850; }
-    .choice-table th, .choice-table td { padding: 4px 5px; border-bottom: 1px solid rgba(67, 87, 113, .34); text-align: left; vertical-align: top; }
+    .choice-table th, .choice-table td { min-width: 0; padding: 4px 5px; border-bottom: 1px solid rgba(67, 87, 113, .34); text-align: left; vertical-align: top; overflow-wrap: anywhere; }
     .choice-table tr:last-child th, .choice-table tr:last-child td { border-bottom: 0; }
     .choice-table thead th { font-size: 9px; font-weight: 850; }
     .choice-table thead th:first-child, .choice-table tbody th { width: 25%; }
@@ -209,14 +209,14 @@
     .choice-color-R { color: var(--red); }
     .choice-color-B { color: var(--blue); }
     .choice-color-Y { color: var(--yellow); }
-    .choice-status { display: block; font-size: 8px; font-weight: 900; letter-spacing: .025em; }
+    .choice-status { display: block; max-width: 100%; font-size: 8px; font-weight: 900; letter-spacing: .025em; line-height: 1.15; white-space: normal; overflow-wrap: anywhere; }
     .choice-status.safe, .choice-status.go { color: var(--green); }
     .choice-status.recommended { color: var(--green); }
     .choice-status.not-recommended { color: var(--red); }
     .choice-status.tie { color: var(--yellow); }
     .choice-status.avoid { color: var(--red); }
     .choice-status.free { color: #a9c2ff; }
-    .choice-count { display: block; margin-top: 2px; color: var(--muted); font-size: 8px; line-height: 1.2; }
+    .choice-count { display: block; max-width: 100%; margin-top: 2px; color: var(--muted); font-size: 8px; line-height: 1.2; overflow-wrap: anywhere; }
     @media (min-width: 621px) {
       .wrap { padding: clamp(8px, 1.2vh, 14px) 0; }
       header { margin-bottom: clamp(8px, 1vh, 12px); }
@@ -1197,6 +1197,10 @@
                 status = color === pickedColor ? "REQUIRED" : "AVOID";
                 statusClass = color === pickedColor ? "go" : "avoid";
                 detailText = "finalist must match your pick";
+              } else if (!canWin) {
+                status = "AVOID";
+                statusClass = "avoid";
+                detailText = `${route.possible} / ${route.sole}`;
               } else if (index < 7 && rulePlan.type === "domination" && color === rulePlan.opponentColor) {
                 const freeCellsRemaining = (rulePlan.freeIndices || []).filter(freeIndex => cells[freeIndex] === null).length;
                 const enoughFreeCells = freeCellsRemaining >= 2;
