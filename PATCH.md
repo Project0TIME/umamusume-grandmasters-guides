@@ -9,3 +9,4 @@
 - Renamed this log from `patch.txt` to `PATCH.md` so GitHub renders it as Markdown.
 - Moved each website's JavaScript into a separate `.js` file and linked it from the matching HTML page.
 - Grouped each tool's HTML and JavaScript files into its own folder and updated the site links.
+- Added an opening and troubleshooting guide explaining how to keep each HTML page paired with its JavaScript file.
