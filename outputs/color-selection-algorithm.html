@@ -134,10 +134,19 @@
     .rules-panel { margin-top: 8px; padding: 12px 14px; border-left: 3px solid #83a9ff; border-radius: 0 9px 9px 0; color: var(--muted); background: rgba(131, 169, 255, .07); font-size: 12px; }
     .input-column > .rules-panel:not([hidden]) { margin: 0; border: 1px solid rgba(131, 169, 255, .34); border-left: 3px solid #83a9ff; border-radius: 13px; background: linear-gradient(155deg, rgba(24, 39, 60, .98), rgba(16, 27, 43, .98)); box-shadow: 0 12px 30px rgba(0, 0, 0, .16); }
     .rules-panel[hidden] { display: none; }
+    .rules-panel-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 0; }
     .rules-panel h3 { margin: 0; color: var(--text); font-size: 14px; }
     .rules-list { margin: 6px 0 0; padding-left: 20px; }
     .rules-list-mobile { display: none; }
     .rules-list li + li { margin-top: 4px; }
+    .rules-modal-overlay { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; padding: clamp(16px, 3vw, 32px); background: rgba(4, 9, 17, .56); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+    .rules-modal-overlay[hidden] { display: none; }
+    .rules-modal-overlay .rules-panel { width: min(720px, 100%); max-height: min(82vh, 720px); overflow-y: auto; margin: 0; padding: 18px 20px; border: 1px solid rgba(131, 169, 255, .42); border-left: 3px solid #83a9ff; border-radius: 14px; background: linear-gradient(155deg, rgba(24, 39, 60, .99), rgba(16, 27, 43, .99)); box-shadow: 0 24px 80px rgba(0, 0, 0, .55); }
+    .rules-modal-overlay .rules-panel-header { margin-bottom: 8px; }
+    .rules-close { display: none; width: 30px; height: 30px; flex: 0 0 auto; place-items: center; padding: 0; border: 1px solid #526985; border-radius: 8px; background: rgba(255, 255, 255, .05); color: var(--text); cursor: pointer; font-size: 21px; line-height: 1; }
+    .rules-modal-overlay:not([hidden]) .rules-close { display: grid; }
+    .rules-close:hover { border-color: #9bb8ff; background: rgba(131, 169, 255, .18); }
+    body.rules-modal-open { overflow: hidden; }
     .results { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 12px; margin-top: 12px; padding: 0; }
     .results > .section-heading, .results > .decision, .results > .finalists-section { grid-column: 1 / -1; }
     .results .section-heading { margin-bottom: 8px; }
@@ -404,11 +413,14 @@
           </button>
         </div>
         <div class="rules-info-row rules-info-row-input">
-          <button class="rules-info-button" id="rulesToggleInput" type="button" aria-label="Show Grandmasters color guide" aria-expanded="false" aria-controls="algorithmRules" title="Grandmasters color guide"><span aria-hidden="true">i</span></button>
+          <button class="rules-info-button" id="rulesToggleInput" type="button" aria-label="Open Grandmasters color guide" aria-controls="algorithmRules" title="Grandmasters color guide"><span aria-hidden="true">i</span></button>
         </div>
       </section>
         <section class="rules-panel" id="algorithmRules" aria-labelledby="algorithmRulesHeading" hidden>
-          <h3 id="algorithmRulesHeading">Grandmasters color guide</h3>
+          <div class="rules-panel-header">
+            <h3 id="algorithmRulesHeading">Grandmasters color guide</h3>
+            <button class="rules-close" id="rulesCloseButton" type="button" aria-label="Close Grandmasters color guide">×</button>
+          </div>
           <ul class="rules-list rules-list-desktop">
             <li>Enter colors in bracket order. Left cells advance through Tier 0 and Tier 1, so cells 1 and 5 reach the final.</li>
             <li>If both finalists match your target color, that color wins automatically; the other cells are free.</li>
@@ -433,7 +445,7 @@
       <section class="panel service-panel" aria-labelledby="serviceHeading">
         <div class="service-heading">
           <h2 id="serviceHeading">Grandmasters guidance</h2>
-          <button class="rules-info-button rules-info-button-service" id="rulesToggleService" type="button" aria-label="Show Grandmasters color guide" aria-expanded="false" aria-controls="algorithmRules" title="Grandmasters color guide"><span aria-hidden="true">i</span></button>
+          <button class="rules-info-button rules-info-button-service" id="rulesToggleService" type="button" aria-label="Open Grandmasters color guide" aria-controls="algorithmRules" title="Grandmasters color guide"><span aria-hidden="true">i</span></button>
         </div>
         <section class="route-output" id="routeOutput" aria-labelledby="routeOutputHeading">
           <h3 class="route-output-title" id="routeOutputHeading">Quick Route Suggestion</h3>
@@ -469,6 +481,8 @@
       </section>
     </div>
   </main>
+  <div class="rules-modal-overlay" id="rulesOverlay" hidden>
+  </div>
 
   <script>
     (() => {
@@ -497,6 +511,8 @@
       const resultsPanel = document.getElementById("resultsPanel");
       const rulesToggles = [...document.querySelectorAll(".rules-info-button")];
       const algorithmRules = document.getElementById("algorithmRules");
+      const rulesOverlay = document.getElementById("rulesOverlay");
+      const rulesCloseButton = document.getElementById("rulesCloseButton");
       const routeOutput = document.getElementById("routeOutput");
       const setupPanel = document.querySelector(".setup");
       const inputColumn = document.querySelector(".input-column");
@@ -506,14 +522,57 @@
       const serviceHeading = document.getElementById("serviceHeading");
       const serviceHeadingRow = serviceHeading.parentElement;
       const serviceInfoButton = document.getElementById("rulesToggleService");
+      let rulesDialogTrigger = null;
+
+      function isWideDesktopLayout() {
+        const ratio = window.innerWidth / Math.max(window.innerHeight, 1);
+        return window.innerWidth >= 621 && ratio >= (16 / 9);
+      }
+
+      function syncRulesToggleState(desktopLayout = isWideDesktopLayout()) {
+        rulesToggles.forEach(toggle => {
+          if (desktopLayout) {
+            toggle.removeAttribute("aria-expanded");
+            toggle.setAttribute("aria-haspopup", "dialog");
+            toggle.setAttribute("aria-label", "Open Grandmasters color guide");
+          } else {
+            toggle.removeAttribute("aria-haspopup");
+            toggle.setAttribute("aria-expanded", String(!algorithmRules.hidden));
+            toggle.setAttribute("aria-label", algorithmRules.hidden ? "Show Grandmasters color guide" : "Hide Grandmasters color guide");
+          }
+        });
+      }
+
+      function closeRulesOverlay(restoreFocus = true) {
+        if (rulesOverlay.hidden) return;
+        rulesOverlay.hidden = true;
+        algorithmRules.hidden = true;
+        algorithmRules.removeAttribute("role");
+        algorithmRules.removeAttribute("aria-modal");
+        document.body.classList.remove("rules-modal-open");
+        const trigger = rulesDialogTrigger;
+        rulesDialogTrigger = null;
+        syncRulesToggleState();
+        if (restoreFocus && trigger?.isConnected) trigger.focus({ preventScroll: true });
+      }
+
+      function openRulesOverlay(trigger) {
+        rulesDialogTrigger = trigger;
+        algorithmRules.hidden = false;
+        algorithmRules.setAttribute("role", "dialog");
+        algorithmRules.setAttribute("aria-modal", "true");
+        rulesOverlay.hidden = false;
+        document.body.classList.add("rules-modal-open");
+        syncRulesToggleState(true);
+        rulesCloseButton.focus({ preventScroll: true });
+      }
 
       function updateServicePanelVisibility() {
         servicePanel.classList.toggle("is-unselected-empty", !targetColor && routeOutput.parentElement !== servicePanel);
       }
 
       function updateServiceHeadingVisibility() {
-        const ratio = window.innerWidth / Math.max(window.innerHeight, 1);
-        const desktopLayout = window.innerWidth >= 621 && ratio >= (16 / 9);
+        const desktopLayout = isWideDesktopLayout();
         const showHeading = desktopLayout || Boolean(targetColor);
         serviceHeading.hidden = !showHeading;
         servicePanel.classList.toggle("has-heading", showHeading);
@@ -522,11 +581,19 @@
       function placeRouteOutput() {
         const mobileLayout = window.innerWidth <= 620;
         const ratio = window.innerWidth / Math.max(window.innerHeight, 1);
+        const desktopLayout = isWideDesktopLayout();
+        if (!desktopLayout && !rulesOverlay.hidden) closeRulesOverlay(false);
         if (mobileLayout) {
           if (algorithmRules.parentElement !== setupPanel || algorithmRules.nextElementSibling !== rulesInfoRow) {
             setupPanel.insertBefore(algorithmRules, rulesInfoRow);
           }
           if (serviceInfoButton.parentElement !== rulesInfoRow) rulesInfoRow.append(serviceInfoButton);
+        } else if (desktopLayout) {
+          if (algorithmRules.parentElement !== rulesOverlay) {
+            algorithmRules.hidden = true;
+            rulesOverlay.append(algorithmRules);
+          }
+          if (serviceInfoButton.parentElement !== serviceHeadingRow) serviceHeadingRow.append(serviceInfoButton);
         } else {
           if (algorithmRules.parentElement !== inputColumn) inputColumn.append(algorithmRules);
           if (serviceInfoButton.parentElement !== serviceHeadingRow) serviceHeadingRow.append(serviceInfoButton);
@@ -543,19 +610,32 @@
         }
         updateServiceHeadingVisibility();
         updateServicePanelVisibility();
+        syncRulesToggleState(desktopLayout);
       }
 
       placeRouteOutput();
       window.addEventListener("resize", placeRouteOutput, { passive: true });
 
       rulesToggles.forEach(rulesToggle => rulesToggle.addEventListener("click", () => {
+        if (isWideDesktopLayout()) {
+          openRulesOverlay(rulesToggle);
+          return;
+        }
         const expanded = algorithmRules.hidden;
         algorithmRules.hidden = !expanded;
-        rulesToggles.forEach(toggle => {
-          toggle.setAttribute("aria-expanded", String(expanded));
-          toggle.setAttribute("aria-label", expanded ? "Hide Grandmasters color guide" : "Show Grandmasters color guide");
-        });
+        syncRulesToggleState(false);
       }));
+
+      rulesCloseButton.addEventListener("click", () => closeRulesOverlay());
+      rulesOverlay.addEventListener("click", event => {
+        if (event.target === rulesOverlay) closeRulesOverlay();
+      });
+      document.addEventListener("keydown", event => {
+        if (event.key === "Escape" && !rulesOverlay.hidden) {
+          event.preventDefault();
+          closeRulesOverlay();
+        }
+      });
 
       function colorizeNames(element, text) {
         const colorCodes = { Red: "R", Blue: "B", Yellow: "Y" };
