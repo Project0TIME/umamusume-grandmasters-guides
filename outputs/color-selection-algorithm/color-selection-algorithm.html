@@ -1,0 +1,489 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101a2a">
+  <title>Color Selection Algorithm</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --page: #0b1220;
+      --panel: #121e30;
+      --line: #293a52;
+      --text: #edf3fc;
+      --muted: #a6b4c8;
+      --red: #ff6877;
+      --blue: #70a6ff;
+      --yellow: #ffd166;
+      --green: #72dfb0;
+      --magenta: #e879ff;
+      --error: #ff8c96;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: radial-gradient(ellipse at 82% 0%, rgba(91, 128, 211, .17), transparent 38rem), var(--page);
+      color: var(--text);
+      font: 15px/1.5 ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    button { font: inherit; }
+    button:focus-visible { outline: 2px solid #9bb8ff; outline-offset: 3px; }
+    .wrap { width: calc(100% - 24px); max-width: 1860px; margin: 0 auto; padding: 18px 0 24px; }
+    header { margin-bottom: 16px; }
+    .eyebrow { color: #83a9ff; font-size: 11px; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; }
+    h1 { margin: 5px 0 7px; font-size: clamp(30px, 5vw, 42px); line-height: 1.12; letter-spacing: -.035em; }
+    header p { max-width: 700px; margin: 0; color: var(--muted); }
+    .panel {
+      border: 1px solid var(--line); border-radius: 18px;
+      background: linear-gradient(155deg, rgba(24, 39, 60, .98), rgba(16, 27, 43, .98));
+      box-shadow: 0 16px 44px rgba(0, 0, 0, .18);
+    }
+    .desktop-workspace { display: grid; grid-template-columns: minmax(0, .92fr) minmax(0, 1.08fr); align-items: start; gap: 14px; }
+    .input-column { display: flex; min-width: 0; flex-direction: column; gap: 10px; }
+    .setup, .results { padding: 18px; }
+    .service-panel { position: relative; min-width: 0; padding: 14px; }
+    .service-panel.is-unselected-empty { padding: 0; border: 0; background: transparent; box-shadow: none; }
+    .service-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 8px; }
+    .service-heading h2 { font-size: 17px; }
+    .service-panel.is-unselected-empty .service-heading { margin-bottom: 0; }
+    .service-heading .rules-info-button { flex: 0 0 auto; }
+    .section-heading { margin-bottom: 12px; }
+    h2 { margin: 0; font-size: 19px; letter-spacing: -.015em; }
+    .section-heading p { margin: 3px 0 0; color: var(--muted); font-size: 13px; }
+    .holder-grid { --holder-gap: clamp(4px, .8vw, 8px); display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: var(--holder-gap); }
+    .cell {
+      position: relative; display: flex; min-width: 0; min-height: 58px; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+      border: 1px solid #344b69; border-radius: 9px; background: #0c1727; color: var(--text); text-align: center;
+      transition: border-color .18s ease, background .18s ease, box-shadow .18s ease, transform .18s ease;
+    }
+    .cell-label { color: var(--muted); font-size: 9px; font-weight: 750; letter-spacing: .035em; }
+    .cell-value { font-size: 16px; font-weight: 850; line-height: 1.1; }
+    .cell.is-empty { border-color: rgba(114, 223, 176, .30); background: rgba(75, 190, 140, .045); }
+    .cell.is-empty .cell-value { color: #71829a; font-size: 13px; font-weight: 700; }
+    .cell.is-next { border-color: var(--green); background: rgba(75, 190, 140, .13); box-shadow: 0 0 0 1px rgba(114, 223, 176, .38), 0 0 16px rgba(114, 223, 176, .28); }
+    .cell.is-next .cell-label { color: #b9f1d8; }
+    .cell.is-next .cell-value { color: var(--green); }
+    .cell.color-R { border-color: rgba(255, 104, 119, .52); background: rgba(255, 104, 119, .10); }
+    .cell.color-R .cell-value { color: var(--red); }
+    .cell.color-B { border-color: rgba(112, 166, 255, .55); background: rgba(112, 166, 255, .11); }
+    .cell.color-B .cell-value { color: var(--blue); }
+    .cell.color-Y { border-color: rgba(255, 209, 102, .56); background: rgba(255, 209, 102, .10); }
+    .cell.color-Y .cell-value { color: var(--yellow); }
+    .entry-hint { margin: 6px 0 0; color: var(--muted); font-size: 12px; }
+    .color-pad { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
+    .color-button, .target-button, .secondary-button {
+      min-height: 40px; border: 1px solid var(--line); border-radius: 9px; cursor: pointer; font-weight: 800;
+      transition: border-color .16s ease, background .16s ease, transform .16s ease;
+    }
+    .color-button { display: flex; align-items: center; justify-content: center; gap: 9px; background: #0c1727; color: var(--text); }
+    .color-button:hover:not(:disabled), .target-button:hover { transform: translateY(-1px); }
+    .color-button:disabled { cursor: not-allowed; opacity: .42; }
+    .color-dot { display: grid; width: 23px; height: 23px; place-items: center; border-radius: 7px; color: #101827; font-size: 12px; font-weight: 900; }
+    .color-button[data-color="R"] .color-dot, .target-button[data-color="R"] .color-dot { background: var(--red); }
+    .color-button[data-color="B"] .color-dot, .target-button[data-color="B"] .color-dot { background: var(--blue); }
+    .color-button[data-color="Y"] .color-dot, .target-button[data-color="Y"] .color-dot { background: var(--yellow); }
+    .color-button[data-color="R"]:hover:not(:disabled) { border-color: var(--red); }
+    .color-button[data-color="B"]:hover:not(:disabled) { border-color: var(--blue); }
+    .color-button[data-color="Y"]:hover:not(:disabled) { border-color: var(--yellow); }
+    .entry-actions { display: flex; align-items: center; gap: 8px; margin-top: 7px; }
+    .entry-actions-left { display: flex; gap: 8px; }
+    .secondary-button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 34px; padding: 5px 11px; background: rgba(255,255,255,.035); color: var(--muted); font-size: 12px; }
+    .button-icon { display: inline-flex; width: 14px; height: 14px; flex: 0 0 auto; }
+    .button-icon svg { width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.6; }
+    .secondary-button:hover:not(:disabled) { border-color: #71829a; color: var(--text); }
+    .secondary-button:disabled { cursor: not-allowed; opacity: .38; }
+    .double-toggle { display: flex; align-items: center; gap: 8px; margin-left: auto; }
+    .double-toggle[aria-pressed="true"] { border-color: rgba(232, 121, 255, .9); background: rgba(232, 121, 255, .16); color: #f7d8ff; box-shadow: inset 0 0 0 1px rgba(232, 121, 255, .28), 0 0 15px rgba(232, 121, 255, .30); }
+    .double-toggle[aria-pressed="true"] .double-state { background: rgba(232, 121, 255, .24); color: #ffe5ff; }
+    .double-state { padding: 1px 5px; border-radius: 5px; background: rgba(255,255,255,.08); font-size: 9px; letter-spacing: .05em; }
+    .step { margin-top: 0; }
+    .winner-step { margin-bottom: 14px; }
+    .winner-step .step-title { font-size: 18px; }
+    .step-title { margin: 0 0 9px; font-size: 15px; }
+    .target-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; }
+    .route-output { margin-top: 13px; padding-top: 12px; border-top: 1px solid rgba(67, 87, 113, .48); }
+    .route-output-title { margin: 0; font-size: 14px; }
+    .route-output-note { margin: 2px 0 8px; color: var(--muted); font-size: 11px; }
+    .route-output-grid { gap: clamp(4px, .8vw, 8px); }
+    .route-output-cell { min-height: 54px; }
+    .route-output-cell .cell-value { font-size: clamp(10px, 1.15vw, 14px); white-space: normal; }
+    .route-output-cell.is-free { border-style: dashed; border-color: rgba(131, 169, 255, .65); background: rgba(131, 169, 255, .08); }
+    .route-output-cell.is-suggested { border-color: rgba(114, 223, 176, .65); background: rgba(75, 190, 140, .08); }
+    .route-output-cell.is-next { border-color: var(--green); background: rgba(75, 190, 140, .17); box-shadow: 0 0 0 1px rgba(114, 223, 176, .42), 0 0 16px rgba(114, 223, 176, .30); }
+    .route-output-grid.is-rerun .route-output-cell, .route-output-grid.is-impossible .route-output-cell { border-color: rgba(255, 104, 119, .72); background: rgba(255, 104, 119, .12); box-shadow: 0 0 0 1px rgba(255, 104, 119, .20); }
+    .route-output-grid.is-rerun .route-output-cell.is-next, .route-output-grid.is-impossible .route-output-cell.is-next { border-color: var(--red); background: rgba(255, 104, 119, .25); box-shadow: 0 0 0 2px rgba(255, 104, 119, .55), 0 0 20px rgba(255, 104, 119, .42); }
+    .route-output-grid.is-tie .route-output-cell { border-color: rgba(255, 209, 102, .78); background: rgba(255, 209, 102, .13); box-shadow: 0 0 0 1px rgba(255, 209, 102, .22); }
+    .route-output-grid.is-tie .route-output-cell.is-next { background: rgba(255, 209, 102, .26); box-shadow: 0 0 0 2px rgba(255, 209, 102, .62), 0 0 20px rgba(255, 209, 102, .44); }
+    .route-output-grid.is-guaranteed .route-output-cell { border-color: rgba(255, 255, 255, .76); background: rgba(255, 255, 255, .10); box-shadow: 0 0 0 1px rgba(255, 255, 255, .22); }
+    .route-output-grid.is-guaranteed .route-output-cell.is-next { background: rgba(255, 255, 255, .24); box-shadow: 0 0 0 2px rgba(255, 255, 255, .68), 0 0 20px rgba(255, 255, 255, .42); }
+    .cell.is-double-next, .route-output-grid .route-output-cell.is-double-next { border-color: rgba(232, 121, 255, .95); background: rgba(232, 121, 255, .17); box-shadow: 0 0 0 1px rgba(232, 121, 255, .52), 0 0 19px rgba(232, 121, 255, .4); }
+    .cell.is-double-next .cell-label, .cell.is-double-next .cell-value { color: #f4bdff; }
+    .target-button { display: flex; align-items: center; justify-content: center; gap: 9px; background: #0c1727; color: var(--text); }
+    .target-button[aria-pressed="true"] { background: #23344d; box-shadow: inset 0 0 0 1px currentColor; }
+    .target-button[data-color="R"][aria-pressed="true"] { border-color: var(--red); color: var(--red); }
+    .target-button[data-color="B"][aria-pressed="true"] { border-color: var(--blue); color: var(--blue); }
+    .target-button[data-color="Y"][aria-pressed="true"] { border-color: var(--yellow); color: var(--yellow); }
+    .results[hidden] { display: none; }
+    .rules-info-row { display: flex; justify-content: flex-end; margin-top: 10px; }
+    .rules-info-button { display: grid; width: 28px; height: 28px; place-items: center; padding: 0; border: 1px solid #526985; border-radius: 50%; background: rgba(131, 169, 255, .08); color: #b8c9e0; cursor: pointer; font-size: 15px; font-style: italic; font-weight: 900; }
+    .rules-info-button-service { display: none; }
+    .rules-info-button:hover, .rules-info-button[aria-expanded="true"] { border-color: #9bb8ff; background: rgba(131, 169, 255, .18); color: #fff; }
+    .rules-info-button:focus-visible { outline: 2px solid #9bb8ff; outline-offset: 2px; }
+    .rules-panel { margin-top: 8px; padding: 12px 14px; border-left: 3px solid #83a9ff; border-radius: 0 9px 9px 0; color: var(--muted); background: rgba(131, 169, 255, .07); font-size: 12px; }
+    .input-column > .rules-panel:not([hidden]) { margin: 0; border: 1px solid rgba(131, 169, 255, .34); border-left: 3px solid #83a9ff; border-radius: 13px; background: linear-gradient(155deg, rgba(24, 39, 60, .98), rgba(16, 27, 43, .98)); box-shadow: 0 12px 30px rgba(0, 0, 0, .16); }
+    .rules-panel[hidden] { display: none; }
+    .rules-panel-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 0; }
+    .rules-panel h3 { margin: 0; color: var(--text); font-size: 14px; }
+    .rules-list { margin: 6px 0 0; padding-left: 20px; }
+    .rules-list-mobile { display: none; }
+    .rules-list li + li { margin-top: 4px; }
+    .rules-modal-overlay { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; padding: clamp(16px, 3vw, 32px); background: rgba(4, 9, 17, .56); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+    .rules-modal-overlay[hidden] { display: none; }
+    .rules-modal-overlay .rules-panel { width: min(720px, 100%); max-height: min(82vh, 720px); overflow-y: auto; margin: 0; padding: 18px 20px; border: 1px solid rgba(131, 169, 255, .42); border-left: 3px solid #83a9ff; border-radius: 14px; background: linear-gradient(155deg, rgba(24, 39, 60, .99), rgba(16, 27, 43, .99)); box-shadow: 0 24px 80px rgba(0, 0, 0, .55); }
+    .rules-modal-overlay .rules-panel-header { margin-bottom: 8px; }
+    .rules-close { display: none; width: 30px; height: 30px; flex: 0 0 auto; place-items: center; padding: 0; border: 1px solid #526985; border-radius: 8px; background: rgba(255, 255, 255, .05); color: var(--text); cursor: pointer; font-size: 21px; line-height: 1; }
+    .rules-modal-overlay:not([hidden]) .rules-close { display: grid; }
+    .rules-close:hover { border-color: #9bb8ff; background: rgba(131, 169, 255, .18); }
+    body.rules-modal-open { overflow: hidden; }
+    .results { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 12px; margin-top: 12px; padding: 0; }
+    .results > .section-heading, .results > .decision, .results > .finalists-section { grid-column: 1 / -1; }
+    .results .section-heading { margin-bottom: 8px; }
+    .results .section-heading p { overflow-wrap: anywhere; }
+    .decision { margin-bottom: 12px; padding: 10px 12px; border-left: 4px solid #83a9ff; border-radius: 0 11px 11px 0; background: rgba(131, 169, 255, .09); }
+    .decision.is-select { border-color: var(--green); background: rgba(75, 190, 140, .10); }
+    .decision.is-avoid { border-color: var(--red); background: rgba(255, 104, 119, .09); }
+    .decision.is-possible { border-color: var(--yellow); background: rgba(255, 209, 102, .09); }
+    .decision.is-rerun { border-color: var(--red); background: rgba(255, 104, 119, .09); }
+    .decision-label { color: var(--muted); font-size: 10px; font-weight: 850; letter-spacing: .09em; text-transform: uppercase; }
+    .decision-title { margin: 2px 0 0; font-size: clamp(22px, 4vw, 30px); line-height: 1.2; }
+    .decision-advice, .system-outcome { margin: 5px 0 0; color: var(--muted); font-size: 13px; }
+    .system-outcome strong { color: var(--text); }
+    .final-heading { margin: 12px 0 6px; font-size: 14px; }
+    .finalists { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .finalist { min-width: 0; padding: 12px; border: 1px solid var(--line); border-radius: 11px; background: rgba(9, 17, 29, .45); }
+    .finalist-label { color: var(--muted); font-size: 10px; font-weight: 750; }
+    .finalist-color { margin-top: 3px; font-size: 18px; font-weight: 850; }
+    .finalist-color.color-R { color: var(--red); }
+    .finalist-color.color-B { color: var(--blue); }
+    .finalist-color.color-Y { color: var(--yellow); }
+    .finalist-count { color: var(--muted); font-size: 11px; }
+    .route-section { margin-top: 12px; }
+    .route-note { margin: 0 0 7px; color: var(--muted); font-size: 11px; }
+    .route-board { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+    .route-cell { position: relative; min-width: 0; padding: 7px; border: 1px solid var(--line); border-radius: 10px; background: rgba(9, 17, 29, .45); }
+    .route-cell.is-empty { border-color: rgba(114, 223, 176, .32); background: rgba(75, 190, 140, .045); }
+    .route-cell.is-suggested { border-color: rgba(114, 223, 176, .65); background: rgba(75, 190, 140, .08); }
+    .route-cell.is-free { border-style: dashed; }
+    .route-cell.is-next { border-color: var(--green); background: rgba(75, 190, 140, .17); box-shadow: 0 0 0 1px rgba(114, 223, 176, .42), 0 0 16px rgba(114, 223, 176, .30); }
+    .route-cell.is-next .route-cell-label { color: #b9f1d8; }
+    .cell.is-double-pair-start::after, .cell.is-double::after, .cell.is-double-next::after, .route-cell.is-double::after {
+      position: absolute; inset: -2px; z-index: 2; border-radius: 11px; pointer-events: none;
+      background-image:
+        repeating-linear-gradient(90deg, var(--magenta) 0 6px, transparent 6px 12px),
+        repeating-linear-gradient(180deg, var(--magenta) 0 6px, transparent 6px 12px),
+        repeating-linear-gradient(270deg, var(--magenta) 0 6px, transparent 6px 12px),
+        repeating-linear-gradient(0deg, var(--magenta) 0 6px, transparent 6px 12px);
+      background-size: 200% 1.5px, 1.5px 200%, 200% 1.5px, 1.5px 200%;
+      background-repeat: no-repeat;
+      background-position: left 0 top 0, right 0 top 0, right 0 bottom 0, left 0 bottom 0;
+      content: "";
+      animation: double-dash-flow 1s linear infinite;
+    }
+    .cell.is-double:not(.is-double-pair-start)::after, .cell.is-double-next::after { display: none; }
+    .cell.is-double-pair-start::after { right: calc(-100% - var(--holder-gap) - 2px); }
+    @keyframes double-dash-flow {
+      to { background-position: left 12px top 0, right 0 top 12px, right 12px bottom 0, left 0 bottom 12px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .cell.is-double-pair-start::after, .cell.is-double::after, .cell.is-double-next::after, .route-cell.is-double::after { animation: none; }
+    }
+    .route-cell-label { display: block; color: var(--muted); font-size: 9px; font-weight: 750; }
+    .route-cell-value { display: block; margin-top: 2px; font-size: 13px; font-weight: 850; line-height: 1.2; }
+    .route-option.color-R { color: var(--red); }
+    .route-option.color-B { color: var(--blue); }
+    .route-option.color-Y { color: var(--yellow); }
+    .route-cell-tag { display: block; margin-top: 2px; color: #87d9b5; font-size: 9px; font-weight: 800; text-transform: uppercase; }
+    .choices-tables { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+    .choice-table-wrap { min-width: 0; overflow: hidden; border: 1px solid var(--line); border-radius: 10px; background: rgba(9, 17, 29, .45); }
+    .choice-table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+    .choice-table caption { padding: 8px 9px; border-bottom: 1px solid var(--line); color: var(--text); text-align: left; font-size: 10px; font-weight: 850; }
+    .choice-table th, .choice-table td { min-width: 0; padding: 4px 5px; border-bottom: 1px solid rgba(67, 87, 113, .34); text-align: left; vertical-align: top; overflow-wrap: anywhere; }
+    .choice-table tr:last-child th, .choice-table tr:last-child td { border-bottom: 0; }
+    .choice-table thead th { font-size: 9px; font-weight: 850; }
+    .choice-table thead th:first-child, .choice-table tbody th { width: 25%; }
+    .choice-table tbody th { font-size: 9px; font-weight: 800; }
+    .choice-cell-position { display: block; color: var(--muted); font-size: 8px; font-weight: 600; }
+    .choice-color-R { color: var(--red); }
+    .choice-color-B { color: var(--blue); }
+    .choice-color-Y { color: var(--yellow); }
+    .choice-status { display: block; max-width: 100%; font-size: 8px; font-weight: 900; letter-spacing: .025em; line-height: 1.15; white-space: normal; overflow-wrap: anywhere; }
+    .choice-status.safe, .choice-status.go { color: var(--green); }
+    .choice-status.recommended { color: var(--green); }
+    .choice-status.not-recommended { color: var(--red); }
+    .choice-status.tie { color: var(--yellow); }
+    .choice-status.avoid { color: var(--red); }
+    .choice-status.free { color: #a9c2ff; }
+    .choice-count { display: block; max-width: 100%; margin-top: 2px; color: var(--muted); font-size: 8px; line-height: 1.2; overflow-wrap: anywhere; }
+    @media (min-width: 621px) {
+      .wrap { padding: clamp(8px, 1.2vh, 14px) 0; }
+      header { margin-bottom: clamp(8px, 1vh, 12px); }
+      h1 { margin: 2px 0 0; font-size: clamp(25px, 2.8vw, 36px); }
+      .setup, .service-panel { padding: clamp(11px, 1vw, 16px); }
+      .section-heading { margin-bottom: 8px; }
+      .winner-step { margin-bottom: 10px; }
+      .step-title { margin-bottom: 6px; }
+      .target-grid { gap: 6px; }
+      .target-button { min-height: 36px; gap: 6px; }
+      .cell { min-height: clamp(46px, 5.8vh, 58px); }
+      .color-pad { gap: 6px; margin-top: 7px; }
+      .color-button { min-height: 36px; }
+      .route-output { margin-top: 9px; padding-top: 8px; }
+      .route-output-note { margin-bottom: 6px; }
+      .route-output-cell { min-height: clamp(42px, 5.2vh, 52px); }
+      .results .section-heading { margin-bottom: 6px; }
+      .decision { margin-bottom: 8px; padding: 8px 10px; }
+      .decision-advice, .system-outcome { font-size: 11px; line-height: 1.3; }
+      .decision-title { font-size: clamp(20px, 2vw, 26px); }
+      .route-section { margin-top: 7px; }
+      .final-heading { margin: 7px 0 4px; font-size: 13px; }
+      .route-note { margin-bottom: 5px; font-size: 10px; line-height: 1.3; }
+      .route-board { gap: 5px; }
+      .route-cell { padding: 6px; }
+      .route-cell-value { font-size: 12px; }
+      .route-cell-tag { font-size: 8px; }
+      .choices-tables { gap: 5px; }
+      .choice-table caption { padding: 5px 6px; }
+      .choice-table th, .choice-table td { padding: 3px 4px; }
+      .finalists { gap: 6px; }
+      .finalist { padding: 7px 8px; }
+      .finalist-color { margin-top: 1px; font-size: 15px; }
+      .finalist-count { font-size: 9px; line-height: 1.2; }
+    }
+    @media (min-width: 621px) and (max-height: 850px) {
+      .wrap { padding: 6px 0; }
+      header { margin-bottom: 6px; }
+      .eyebrow { font-size: 9px; }
+      h1 { font-size: clamp(23px, 2.5vw, 32px); }
+      .desktop-workspace { gap: 10px; }
+      .setup, .service-panel { padding: 10px; }
+      .section-heading p { font-size: 11px; line-height: 1.25; }
+      .cell { min-height: 44px; }
+      .route-output-cell { min-height: 40px; }
+      .route-output-cell .cell-value { font-size: 11px; }
+      .decision-title { font-size: 21px; }
+      .decision-advice, .system-outcome { font-size: 10px; }
+      .route-board { gap: 4px; }
+      .route-cell { padding: 5px; }
+      .choice-table th, .choice-table td { padding: 2px 3px; }
+      .choice-status, .choice-count { font-size: 7px; }
+    }
+    @media (min-width: 621px) and (max-aspect-ratio: 16/9) {
+      .desktop-workspace { display: block; }
+      .input-column { gap: 0; }
+      .service-panel { margin-top: 14px; }
+      .setup .route-output { margin-top: 8px; padding-top: 0; border-top: 0; }
+      .results { display: block; }
+      .results > .section-heading, .results > .decision, .results > .finalists-section { grid-column: auto; }
+      .results .route-section { margin-top: 14px; }
+    }
+    @media (min-width: 621px) and (aspect-ratio: 16/9) {
+      .desktop-workspace { display: grid; }
+      .service-panel { margin-top: 0; }
+      .results { display: grid; }
+      .results > .section-heading, .results > .decision, .results > .finalists-section { grid-column: 1 / -1; }
+      .results .route-section { margin-top: 7px; }
+    }
+    @media (max-width: 620px) {
+      .desktop-workspace { display: block; }
+      .holder-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      .route-board { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .choices-tables { grid-template-columns: 1fr; }
+      html, body { overflow-x: hidden; }
+      .wrap { width: 100%; margin: 0; padding: 6px 8px; }
+      header { margin-bottom: 6px; }
+      .eyebrow { font-size: 8px; }
+      h1 { margin: 1px 0 0; font-size: 20px; line-height: 1.1; }
+      .setup { padding: 10px; border: 1px solid var(--line); border-radius: 13px; }
+      .service-panel { display: none; }
+      .service-heading { justify-content: flex-end; margin: 0; }
+      .service-heading h2 { display: none; }
+      .service-heading h2:not([hidden]) { display: block; }
+      .service-panel.has-heading .service-heading { justify-content: space-between; }
+      .rules-info-row-input { display: flex; margin-top: 6px; }
+      .rules-info-row-input > #rulesToggleInput { display: none; }
+      .rules-info-button-service { display: grid; }
+      .setup > .rules-panel:not([hidden]) { position: static; width: auto; max-width: none; max-height: none; overflow: visible; margin: 6px 0 0; transform: none; border-color: rgba(131, 169, 255, .42); background: #17263b; box-shadow: none; }
+      #resultsPanel { display: none !important; }
+      .winner-step { margin-bottom: 8px; }
+      .winner-step .step-title { margin-bottom: 5px; font-size: 14px; }
+      .target-grid { gap: 5px; }
+      .target-button { min-height: 32px; gap: 5px; font-size: 12px; }
+      .target-button .color-dot { width: 18px; height: 18px; }
+      #winnerStatus, .setup > .section-heading p { display: none; }
+      .setup > .section-heading { margin-bottom: 6px; }
+      .setup > .section-heading h2 { font-size: 15px; }
+      .cell { min-height: 42px; gap: 2px; border-radius: 7px; }
+      .cell-label { font-size: 8px; }
+      .cell-value { font-size: 13px; }
+      #entryStatus { margin: 3px 0; overflow: hidden; font-size: 9px; line-height: 1.2; text-overflow: ellipsis; white-space: nowrap; }
+      .color-pad { gap: 5px; margin-top: 6px; }
+      .color-button { min-height: 32px; gap: 6px; font-size: 12px; }
+      .color-button .color-dot { width: 18px; height: 18px; }
+      .entry-actions { margin-top: 5px; }
+      .secondary-button { min-height: 29px; padding: 4px 8px; font-size: 11px; }
+      .setup .route-output { margin-top: 8px; padding-top: 0; border-top: 0; }
+      .route-output-title { font-size: 12px; }
+      .route-output-note { margin: 1px 0 5px; font-size: 9px; line-height: 1.2; }
+      .route-output-cell { min-height: 40px; }
+      .route-output-cell .cell-value { font-size: 10px; }
+      .rules-info-button { width: 24px; height: 24px; font-size: 13px; }
+      .rules-panel { margin-top: 5px; padding: 7px 8px; font-size: 9px; line-height: 1.2; }
+      .rules-panel h3 { font-size: 11px; }
+      .rules-list-desktop { display: none; }
+      .rules-list-mobile { display: block; margin-top: 3px; padding-left: 14px; }
+      .rules-list li + li { margin-top: 1px; }
+      .cell.is-double-pair-start::after, .cell.is-double:not(.is-double-pair-start)::after, .cell.is-double-next::after { display: block; right: -2px; }
+      .cell.is-double-pair-start::before, .cell.is-double:not(.is-double-pair-start)::before, .cell.is-double-next::before {
+        position: absolute; top: 3px; right: 4px; z-index: 3; padding: 1px 3px; border: 1px solid rgba(232, 121, 255, .62);
+        border-radius: 4px; background: rgba(48, 25, 57, .95); color: #f5c2ff; content: attr(data-double-sequence);
+        font-size: 8px; font-weight: 900; line-height: 1; pointer-events: none;
+      }
+      .cell.is-double-pair-start .cell-label, .cell.is-double:not(.is-double-pair-start) .cell-label, .cell.is-double-next .cell-label {
+        padding-right: 16px; font-size: 8px;
+      }
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+      .color-button:hover:not(:disabled), .target-button:hover { transform: none; }
+    }
+    @media (max-width: 420px) {
+      .setup { padding: 10px; }
+      .color-pad, .target-grid { gap: 6px; }
+      .color-button, .target-button { gap: 5px; font-size: 12px; }
+      .color-dot { width: 22px; height: 22px; }
+      .finalists { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <header>
+      <div class="eyebrow">Umamusume · Grandmasters Career</div>
+      <h1>Color Selection Algorithm</h1>
+    </header>
+    <div class="desktop-workspace">
+      <div class="input-column">
+      <section class="panel setup" aria-labelledby="cellsHeading">
+        <div class="step winner-step">
+          <h3 class="step-title">1. Choose your target color</h3>
+          <div class="target-grid" id="targetGrid" role="group" aria-label="Choose target color for Grandmasters guidance">
+            <button class="target-button" type="button" data-color="R" aria-pressed="false"><span class="color-dot">R</span>Red</button>
+            <button class="target-button" type="button" data-color="B" aria-pressed="false"><span class="color-dot">B</span>Blue</button>
+            <button class="target-button" type="button" data-color="Y" aria-pressed="false"><span class="color-dot">Y</span>Yellow</button>
+          </div>
+          <p class="entry-hint" id="winnerStatus" aria-live="polite">Choose the color you want to advance during your Grandmasters run. Guidance updates as you enter cells.</p>
+        </div>
+        <div class="section-heading">
+          <h2 id="cellsHeading">2. Enter the bracket colors</h2>
+          <p>Enter known colors from left to right as you progress. Leave future cells empty; the guide checks every Red, Blue, and Yellow completion.</p>
+        </div>
+        <div class="holder-grid" id="cellGrid" aria-label="Eight Tier-0 color cells">
+          <div class="cell is-empty" data-index="0" role="group" aria-label="Cell 1, Bracket 1, Left, empty"><span class="cell-label">B1 · Left</span><strong class="cell-value">Choose</strong></div>
+          <div class="cell is-empty" data-index="1" role="group" aria-label="Cell 2, Bracket 1, Right, empty"><span class="cell-label">B1 · Right</span><strong class="cell-value"></strong></div>
+          <div class="cell is-empty" data-index="2" role="group" aria-label="Cell 3, Bracket 2, Left, empty"><span class="cell-label">B2 · Left</span><strong class="cell-value"></strong></div>
+          <div class="cell is-empty" data-index="3" role="group" aria-label="Cell 4, Bracket 2, Right, empty"><span class="cell-label">B2 · Right</span><strong class="cell-value"></strong></div>
+          <div class="cell is-empty" data-index="4" role="group" aria-label="Cell 5, Bracket 3, Left, empty"><span class="cell-label">B3 · Left</span><strong class="cell-value"></strong></div>
+          <div class="cell is-empty" data-index="5" role="group" aria-label="Cell 6, Bracket 3, Right, empty"><span class="cell-label">B3 · Right</span><strong class="cell-value"></strong></div>
+          <div class="cell is-empty" data-index="6" role="group" aria-label="Cell 7, Bracket 4, Left, empty"><span class="cell-label">B4 · Left</span><strong class="cell-value"></strong></div>
+          <div class="cell is-empty" data-index="7" role="group" aria-label="Cell 8, Bracket 4, Right, empty"><span class="cell-label">B4 · Right</span><strong class="cell-value"></strong></div>
+        </div>
+        <p class="entry-hint" id="entryStatus" aria-live="polite">0 of 8 cells set. Empty cells are explored as possible Red, Blue, or Yellow choices.</p>
+        <div class="color-pad" role="group" aria-label="Add a color to the next bracket cell, or to the next two cells when Double is on">
+          <button class="color-button" type="button" data-color="R"><span class="color-dot">R</span>Red</button>
+          <button class="color-button" type="button" data-color="B"><span class="color-dot">B</span>Blue</button>
+          <button class="color-button" type="button" data-color="Y"><span class="color-dot">Y</span>Yellow</button>
+        </div>
+        <div class="entry-actions">
+          <div class="entry-actions-left">
+            <button class="secondary-button" id="backButton" type="button" disabled><span class="button-icon" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M6 4 3 7l3 3M3.5 7H9a3.5 3.5 0 1 1 0 7H8"/></svg></span>Back</button>
+            <button class="secondary-button" id="clearButton" type="button" disabled><span class="button-icon" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M3 4.5h10M6 4.5V3h4v1.5m-5.5 0 .6 9h5.8l.6-9M6.5 7v4M9.5 7v4"/></svg></span>Clear</button>
+          </div>
+          <button class="secondary-button double-toggle" id="doubleButton" type="button" aria-pressed="false" title="Duplicate the next color input in two consecutive cells, then turn off">
+            Double <span class="double-state" id="doubleState">OFF</span>
+          </button>
+        </div>
+        <div class="rules-info-row rules-info-row-input">
+          <button class="rules-info-button" id="rulesToggleInput" type="button" aria-label="Open Grandmasters color guide" aria-controls="algorithmRules" title="Grandmasters color guide"><span aria-hidden="true">i</span></button>
+        </div>
+      </section>
+        <section class="rules-panel" id="algorithmRules" aria-labelledby="algorithmRulesHeading" hidden>
+          <div class="rules-panel-header">
+            <h3 id="algorithmRulesHeading">Grandmasters color guide</h3>
+            <button class="rules-close" id="rulesCloseButton" type="button" aria-label="Close Grandmasters color guide">×</button>
+          </div>
+          <ul class="rules-list rules-list-desktop">
+            <li>Enter colors in bracket order. Left cells advance through Tier 0 and Tier 1, so cells 1 and 5 reach the final.</li>
+            <li>If both finalists match your target color, that color wins automatically; the other cells are free.</li>
+            <li>If finalists differ, the color with more Tier 0 cells wins. Equal counts mean a 50/50 final.</li>
+            <li>If only one finalist matches your target, build at least a +1 Tier 0 count lead over the other finalist color.</li>
+            <li>Each point of lead beyond +1 makes one remaining cell free. Any color is safe in a free cell.</li>
+            <li>If neither cell 1 nor cell 5 matches your target, rerun the setup. The guide hides cell choices.</li>
+            <li>Leave future cells empty. The guide checks every Red, Blue, and Yellow completion and updates as you play.</li>
+            <li>Double fills the current and next empty cells with one shared color. Later empty cells are single choices.</li>
+            <li>If several Double colors work equally well, both cells show those choices; the route below follows one option.</li>
+            <li>With Double on, the guarantee check includes all shared pair colors and every later single choice.</li>
+          </ul>
+          <ul class="rules-list rules-list-mobile">
+            <li>Cells 1 and 5 reach the final. Matching colors win automatically.</li>
+            <li>If finalists differ, the larger Tier-0 count wins; a tie is 50/50.</li>
+            <li>One target finalist needs a +1 lead. Each extra point frees one cell.</li>
+            <li>Neither finalist matches? Rerun. Double fills two adjacent cells alike.</li>
+          </ul>
+        </section>
+      </div>
+
+      <section class="panel service-panel" aria-labelledby="serviceHeading">
+        <div class="service-heading">
+          <h2 id="serviceHeading">Grandmasters guidance</h2>
+          <button class="rules-info-button rules-info-button-service" id="rulesToggleService" type="button" aria-label="Open Grandmasters color guide" aria-controls="algorithmRules" title="Grandmasters color guide"><span aria-hidden="true">i</span></button>
+        </div>
+        <section class="route-output" id="routeOutput" aria-labelledby="routeOutputHeading">
+          <h3 class="route-output-title" id="routeOutputHeading">Quick Route Suggestion</h3>
+          <p class="route-output-note" id="routeOutputNote">Choose a target to see your next move. Free means any color is safe; “or” shows allowed choices.</p>
+          <div class="holder-grid route-output-grid" id="routeOutputGrid" aria-label="Eight-cell quick route output"></div>
+        </section>
+      <section class="results" id="resultsPanel" aria-live="polite" hidden>
+      <div class="section-heading">
+        <h2>Route advice</h2>
+        <p id="inputSummary"></p>
+      </div>
+      <div class="decision" id="decisionPanel">
+        <div class="decision-label" id="decisionLabel">Guidance for this run</div>
+        <h3 class="decision-title" id="decisionTitle"></h3>
+        <p class="decision-advice" id="decisionAdvice"></p>
+        <p class="system-outcome" id="systemOutcome"></p>
+      </div>
+      <section class="route-section recommended-section" aria-labelledby="routeHeading">
+        <h3 class="final-heading" id="routeHeading">Recommended route</h3>
+        <p class="route-note" id="routeSummary"></p>
+        <div class="route-board" id="routeBoard"></div>
+      </section>
+      <section class="route-section choices-section" id="cellChoicesSection" aria-labelledby="cellChoicesHeading">
+        <h3 class="final-heading" id="cellChoicesHeading">Cell choice table</h3>
+        <p class="route-note" id="cellChoicesNote"></p>
+        <div class="choices-tables" id="cellRoutes"></div>
+      </section>
+      <section class="finalists-section" aria-labelledby="finalistsHeading">
+        <h3 class="final-heading" id="finalistsHeading">The two cells that reach the final</h3>
+        <div class="finalists" id="finalists"></div>
+      </section>
+      </section>
+      </section>
+    </div>
+  </main>
+  <div class="rules-modal-overlay" id="rulesOverlay" hidden>
+  </div>
+
+  <script src="color-selection-algorithm.js"></script>
+</body>
+</html>
