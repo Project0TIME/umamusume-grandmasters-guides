@@ -11,12 +11,14 @@ The color route and attribute points are calculated independently. The color rou
 
 ## Open the tools
 
-Open [`index.html`](index.html) in a browser, then choose a tool. No build step or external libraries are required; each tool's HTML file contains its own styles and JavaScript.
+Open [`index.html`](index.html) in a browser, then choose a tool. No build step or external libraries are required; each tool's HTML file links to its matching JavaScript file in `outputs/`.
 
 ## Files
 
 - [`outputs/color-selection-algorithm.html`](outputs/color-selection-algorithm.html) — color route guidance
+- [`outputs/color-selection-algorithm.js`](outputs/color-selection-algorithm.js) — color route calculations and interactions
 - [`outputs/tournament-odds.html`](outputs/tournament-odds.html) — attribute point calculator
+- [`outputs/tournament-odds.js`](outputs/tournament-odds.js) — attribute and bracket calculations
 
 This is an unofficial fan-made guide. Umamusume and Grandmasters are referenced to identify the game and career this project supports.
 

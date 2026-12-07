@@ -7,3 +7,4 @@
 - On wide desktop layouts, the information button opens the rules in a centered overlay with a blurred backdrop. Close it with the **X** button, by clicking outside the popup, or by pressing **Escape**.
 - Mobile and narrower layouts keep the existing inline rules display.
 - Renamed this log from `patch.txt` to `PATCH.md` so GitHub renders it as Markdown.
+- Moved each website's JavaScript into a separate `.js` file and linked it from the matching HTML page.
