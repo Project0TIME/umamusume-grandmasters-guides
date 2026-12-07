@@ -17,6 +17,7 @@ Open [`index.html`](index.html) in a browser, then choose a tool. No build step 
 
 - [`outputs/color-selection-algorithm.html`](outputs/color-selection-algorithm.html) — color route guidance
 - [`outputs/tournament-odds.html`](outputs/tournament-odds.html) — attribute point calculator
+- [`PATCH.md`](PATCH.md) — dated update log
 
 This is an unofficial fan-made guide. Umamusume and Grandmasters are referenced to identify the game and career this project supports.
 
