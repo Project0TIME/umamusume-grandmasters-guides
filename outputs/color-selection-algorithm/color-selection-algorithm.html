@@ -89,6 +89,7 @@
     .color-button[data-color="Y"]:hover:not(:disabled) { border-color: var(--yellow); }
     .entry-actions { display: flex; align-items: center; gap: 8px; margin-top: 7px; }
     .entry-actions-left { display: flex; gap: 8px; }
+    #enterButton, .run-listing { display: none; }
     .secondary-button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 34px; padding: 5px 11px; background: rgba(255,255,255,.035); color: var(--muted); font-size: 12px; }
     .button-icon { display: inline-flex; width: 14px; height: 14px; flex: 0 0 auto; }
     .button-icon svg { width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.6; }
@@ -226,6 +227,64 @@
     .choice-status.avoid { color: var(--red); }
     .choice-status.free { color: #a9c2ff; }
     .choice-count { display: block; max-width: 100%; margin-top: 2px; color: var(--muted); font-size: 8px; line-height: 1.2; overflow-wrap: anywhere; }
+    .run-listing { min-width: 0; padding: 12px; }
+    .run-listing[hidden] { display: none; }
+    .run-listing-header { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 3px; }
+    .run-listing-header h2 { font-size: 15px; }
+    .run-listing-actions { display: flex; align-items: center; justify-content: flex-end; gap: 5px; }
+    .run-list-action { min-height: 24px; padding: 2px 7px; border-radius: 6px; font-size: 9px; }
+    .run-listing-count, .run-listing-note { color: var(--muted); font-size: 10px; }
+    .run-listing-note { margin: 0 0 7px; }
+    .run-tally-summary { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; margin-bottom: 9px; }
+    .run-tally-card { display: grid; gap: 2px; min-width: 0; padding: 8px 10px; border: 1px solid var(--line); border-radius: 9px; background: rgba(9, 17, 29, .5); }
+    .run-tally-card span { font-size: 11px; font-weight: 800; }
+    .run-tally-card strong { font-size: 22px; line-height: 1; }
+    .run-tally-card.color-R { border-color: rgba(255, 104, 119, .45); background: rgba(255, 104, 119, .09); }
+    .run-tally-card.color-B { border-color: rgba(112, 166, 255, .45); background: rgba(112, 166, 255, .09); }
+    .run-tally-card.color-Y { border-color: rgba(255, 209, 102, .45); background: rgba(255, 209, 102, .09); }
+    .run-tally-card.color-R span, .run-tally-card.color-R strong { color: var(--red); }
+    .run-tally-card.color-B span, .run-tally-card.color-B strong { color: var(--blue); }
+    .run-tally-card.color-Y span, .run-tally-card.color-Y strong { color: var(--yellow); }
+    .run-listing-scroll { max-height: min(34vh, 340px); overflow: auto; border: 1px solid var(--line); border-radius: 8px; }
+    .run-listing-table { width: 100%; min-width: 520px; border-collapse: collapse; table-layout: fixed; }
+    .run-listing-table th, .run-listing-table td { padding: 5px 6px; border-bottom: 1px solid rgba(67, 87, 113, .38); text-align: left; vertical-align: middle; overflow-wrap: anywhere; }
+    .run-listing-table thead th { position: sticky; top: 0; z-index: 1; background: #17263b; color: var(--muted); font-size: 9px; }
+    .run-listing-table tbody td { font-size: 9px; }
+    .run-listing-table tbody tr:last-child td { border-bottom: 0; }
+    .run-listing-table th:nth-child(1) { width: 5%; }
+    .run-listing-table th:nth-child(2) { width: 11%; }
+    .run-listing-table th:nth-child(3) { width: 15%; }
+    .run-listing-table th:nth-child(4) { width: 22%; }
+    .run-listing-table th:nth-child(5) { width: 20%; }
+    .run-listing-table th:nth-child(6) { width: 27%; }
+    .run-color-sequence { display: grid; grid-template-columns: repeat(4, minmax(16px, max-content)); grid-auto-rows: minmax(18px, auto); align-items: center; justify-content: start; gap: 5px 3px; }
+    .run-cell-tally { display: flex; flex-wrap: wrap; align-items: center; gap: 3px; }
+    .run-color-chip, .run-cell-count { display: inline-grid; min-width: 16px; height: 18px; place-items: center; padding: 0 3px; border-radius: 4px; font-size: 9px; font-weight: 900; }
+    .run-color-chip.color-R, .run-cell-count.color-R { color: var(--red); background: rgba(255, 104, 119, .14); }
+    .run-color-chip.color-B, .run-cell-count.color-B { color: var(--blue); background: rgba(112, 166, 255, .14); }
+    .run-color-chip.color-Y, .run-cell-count.color-Y { color: var(--yellow); background: rgba(255, 209, 102, .14); }
+    .run-color-chip.is-unknown { color: var(--muted); background: rgba(255,255,255,.07); }
+    .run-color-chip.is-double { position: relative; margin-top: 3px; }
+    .run-color-chip.is-double::after { position: absolute; inset: -1.5px; z-index: 2; border-radius: 5px; background-image: repeating-linear-gradient(90deg, var(--magenta) 0 6px, transparent 6px 12px), repeating-linear-gradient(180deg, var(--magenta) 0 6px, transparent 6px 12px), repeating-linear-gradient(270deg, var(--magenta) 0 6px, transparent 6px 12px), repeating-linear-gradient(0deg, var(--magenta) 0 6px, transparent 6px 12px); background-size: 200% 1.5px, 1.5px 200%, 200% 1.5px, 1.5px 200%; background-repeat: no-repeat; background-position: left 0 top 0, right 0 top 0, right 0 bottom 0, left 0 bottom 0; content: ""; pointer-events: none; animation: double-dash-flow 1s linear infinite; }
+    .run-color-chip.is-double::before { position: absolute; top: -7px; right: -3px; z-index: 3; padding: 1px 3px; border: 1px solid rgba(232, 121, 255, .62); border-radius: 4px; background: rgba(48, 25, 57, .95); color: #f5c2ff; content: attr(data-double-sequence); font-size: 7px; font-weight: 900; line-height: 1; pointer-events: none; }
+    @media (prefers-reduced-motion: reduce) { .run-color-chip.is-double::after { animation: none; } }
+    .run-target { font-weight: 900; }
+    .run-actual-cell { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; }
+    .run-actual { font-weight: 900; }
+    .run-actual.color-R { color: var(--red); }
+    .run-actual.color-B { color: var(--blue); }
+    .run-actual.color-Y { color: var(--yellow); }
+    .run-tie-switch { padding: 2px 5px; border: 1px solid var(--line); border-radius: 5px; background: rgba(255,255,255,.06); color: var(--text); font: inherit; font-size: 8px; font-weight: 800; cursor: pointer; }
+    .run-tie-switch:hover { border-color: var(--yellow); background: rgba(255, 209, 102, .12); }
+    .run-result { display: grid; gap: 2px; }
+    .run-status { font-size: 8px; font-weight: 900; letter-spacing: .03em; }
+    .run-status.guaranteed { color: #fff; }
+    .run-status.tied { color: var(--yellow); }
+    .run-status.not-possible, .run-status.rerun { color: var(--red); }
+    .run-target.color-R { color: var(--red); }
+    .run-target.color-B { color: var(--blue); }
+    .run-target.color-Y { color: var(--yellow); }
+    .run-empty-row { color: var(--muted); text-align: center !important; }
     @media (min-width: 621px) {
       .wrap { padding: clamp(8px, 1.2vh, 14px) 0; }
       header { margin-bottom: clamp(8px, 1vh, 12px); }
@@ -294,6 +353,11 @@
       .results { display: grid; }
       .results > .section-heading, .results > .decision, .results > .finalists-section { grid-column: 1 / -1; }
       .results .route-section { margin-top: 7px; }
+    }
+    @media (min-width: 621px) and (min-aspect-ratio: 16/9) {
+      #enterButton { display: inline-flex; }
+      .run-listing { display: block; }
+      .run-listing-scroll { max-height: min(22vh, 220px); overflow: auto; overscroll-behavior: contain; }
     }
     @media (max-width: 620px) {
       .desktop-workspace { display: block; }
@@ -407,6 +471,7 @@
           <div class="entry-actions-left">
             <button class="secondary-button" id="backButton" type="button" disabled><span class="button-icon" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M6 4 3 7l3 3M3.5 7H9a3.5 3.5 0 1 1 0 7H8"/></svg></span>Back</button>
             <button class="secondary-button" id="clearButton" type="button" disabled><span class="button-icon" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M3 4.5h10M6 4.5V3h4v1.5m-5.5 0 .6 9h5.8l.6-9M6.5 7v4M9.5 7v4"/></svg></span>Clear</button>
+            <button class="secondary-button" id="enterButton" type="button" disabled title="Enter is available for a guaranteed, tied, not possible, or rerun result">Enter</button>
           </div>
           <button class="secondary-button double-toggle" id="doubleButton" type="button" aria-pressed="false" title="Duplicate the next color input in two consecutive cells, then turn off">
             Double <span class="double-state" id="doubleState">OFF</span>
@@ -416,6 +481,28 @@
           <button class="rules-info-button" id="rulesToggleInput" type="button" aria-label="Open Grandmasters color guide" aria-controls="algorithmRules" title="Grandmasters color guide"><span aria-hidden="true">i</span></button>
         </div>
       </section>
+        <section class="panel run-listing" id="runListing" aria-labelledby="runListingHeading">
+          <div class="run-listing-header">
+            <h2 id="runListingHeading">Listing</h2>
+            <div class="run-listing-actions">
+              <button class="secondary-button run-list-action" id="reverseRunButton" type="button" disabled title="Remove the latest listed run">Reverse</button>
+              <button class="secondary-button run-list-action" id="eraseRunsButton" type="button" disabled title="Remove all listed runs">Erase</button>
+              <span class="run-listing-count" id="runListingCount">0 / 15 runs</span>
+            </div>
+          </div>
+          <p class="run-listing-note">Enter records the current outcome. Ties and reruns with two finalist colors get a random winner; use Switch to change it. ? marks empty cells.</p>
+          <div class="run-tally-summary" id="runTallySummary" aria-label="Overall winner tally"></div>
+          <div class="run-listing-scroll">
+            <table class="run-listing-table">
+              <thead>
+                <tr><th scope="col">#</th><th scope="col">Target</th><th scope="col">Actual selection</th><th scope="col">8 cells</th><th scope="col">Tally</th><th scope="col">Result</th></tr>
+              </thead>
+              <tbody id="runListingBody">
+                <tr><td class="run-empty-row" colspan="6">No runs listed yet.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
         <section class="rules-panel" id="algorithmRules" aria-labelledby="algorithmRulesHeading" hidden>
           <div class="rules-panel-header">
             <h3 id="algorithmRulesHeading">Grandmasters color guide</h3>

@@ -11,6 +11,7 @@
       let targetColor = null;
       let doubleEntry = false;
       let nextDoublePairNumber = 1;
+      let currentRunAssessment = null;
 
       const cellButtons = [...document.querySelectorAll(".cell")];
       const colorButtons = [...document.querySelectorAll(".color-button")];
@@ -19,6 +20,14 @@
       const winnerStatus = document.getElementById("winnerStatus");
       const backButton = document.getElementById("backButton");
       const clearButton = document.getElementById("clearButton");
+      const enterButton = document.getElementById("enterButton");
+      const reverseRunButton = document.getElementById("reverseRunButton");
+      const eraseRunsButton = document.getElementById("eraseRunsButton");
+      const runListingCount = document.getElementById("runListingCount");
+      const runTallySummary = document.getElementById("runTallySummary");
+      const runListingBody = document.getElementById("runListingBody");
+      const runEntries = [];
+      const MAX_RUNS = 15;
       const doubleButton = document.getElementById("doubleButton");
       const doubleState = document.getElementById("doubleState");
       const resultsPanel = document.getElementById("resultsPanel");
@@ -266,6 +275,18 @@
         history.length = 0;
         updateBoard();
         refreshLiveCalculation();
+      });
+
+      enterButton.addEventListener("click", recordRun);
+      reverseRunButton.addEventListener("click", () => {
+        if (!runEntries.length) return;
+        runEntries.pop();
+        renderRunListing();
+      });
+      eraseRunsButton.addEventListener("click", () => {
+        if (!runEntries.length) return;
+        runEntries.length = 0;
+        renderRunListing();
       });
 
       targetButtons.forEach(button => button.addEventListener("click", () => {
@@ -866,14 +887,215 @@
         systemOutcome.innerHTML = `<strong>Across ${analysis.totals.total} possible completions:</strong> ${analysis.totals.sole} make ${COLOR_NAMES[pickedColor]} win outright, ${analysis.totals.tied} end in a 50/50 tie, and ${analysis.totals.total - analysis.totals.possible} do not let it win.`;
       }
 
+      function getRecordableRunStatus(analysis, rulePlan) {
+        if (!targetColor || !analysis || !rulePlan) return null;
+        if (rulePlan.type === "rerun") return "rerun";
+        if (analysis.totals.total > 0 && analysis.totals.sole === analysis.totals.total) return "guaranteed";
+        if (analysis.totals.possible === 0) return "not-possible";
+        if (analysis.totals.sole === 0 && analysis.totals.tied > 0) return "tied";
+        return null;
+      }
+
+      function updateEnterButton(status) {
+        const listIsFull = runEntries.length >= MAX_RUNS;
+        enterButton.disabled = !status || listIsFull;
+        enterButton.title = listIsFull
+          ? `The listing is full (${MAX_RUNS} runs).`
+          : status
+            ? `Record this ${status.replace(/-/g, " ")} outcome and clear the inputs.`
+            : "Enter is available for a guaranteed, tied, not possible, or rerun outcome.";
+      }
+
+      function getRecordedOutcome(status, rulePlan) {
+        const counts = { R: 0, B: 0, Y: 0 };
+        cells.forEach(color => { if (color) counts[color] += 1; });
+        const finalists = [cells[0], cells[4]];
+        if (status === "rerun" && finalists.every(color => color && color !== targetColor)) {
+          const winners = finalists[0] === finalists[1] ? [finalists[0]] : finalists;
+          return { finalists, winners, tied: false, switchable: winners.length === 2, counts };
+        }
+        if (cells.every(Boolean)) {
+          const outcome = getOutcome(cells);
+          return { ...outcome, switchable: outcome.tied };
+        }
+        if (status === "guaranteed") return { winners: [targetColor], tied: false, counts };
+        if (status === "tied") {
+          const winners = [targetColor, rulePlan.opponentColor].filter((color, index, all) => color && all.indexOf(color) === index);
+          return { winners, tied: true, switchable: winners.length === 2, counts };
+        }
+        if (status === "not-possible" && rulePlan.opponentColor) {
+          return { winners: [rulePlan.opponentColor], tied: false, counts };
+        }
+        return { winners: [], tied: false, counts, finalists: [cells[0], cells[4]] };
+      }
+
+      function renderRunListing() {
+        runListingCount.textContent = `${runEntries.length} / ${MAX_RUNS} runs${runEntries.length >= MAX_RUNS ? " · list full" : ""}`;
+        const hasSavedRuns = runEntries.length > 0;
+        reverseRunButton.disabled = !hasSavedRuns;
+        eraseRunsButton.disabled = !hasSavedRuns;
+        runListingBody.replaceChildren();
+        runTallySummary.replaceChildren();
+
+        const wins = { R: 0, B: 0, Y: 0 };
+        runEntries.forEach(entry => {
+          if (entry.actualSelection) wins[entry.actualSelection] += 1;
+        });
+
+        ["R", "B", "Y"].forEach(color => {
+          const tally = document.createElement("div");
+          tally.className = `run-tally-card color-${color}`;
+          const label = document.createElement("span");
+          label.textContent = `${COLOR_NAMES[color]} wins`;
+          const count = document.createElement("strong");
+          count.textContent = wins[color] > 5 ? `5 (+${wins[color] - 5})` : String(wins[color]);
+          tally.append(label, count);
+          runTallySummary.append(tally);
+        });
+
+        if (!runEntries.length) {
+          const emptyRow = document.createElement("tr");
+          const emptyCell = document.createElement("td");
+          emptyCell.className = "run-empty-row";
+          emptyCell.colSpan = 6;
+          emptyCell.textContent = "No runs listed yet.";
+          emptyRow.append(emptyCell);
+          runListingBody.append(emptyRow);
+          updateEnterButton(currentRunAssessment?.status || null);
+          return;
+        }
+
+        runEntries.forEach((entry, index) => {
+          const row = document.createElement("tr");
+          const sequenceCell = document.createElement("td");
+          sequenceCell.textContent = String(index + 1);
+          row.append(sequenceCell);
+
+          const targetCell = document.createElement("td");
+          const target = document.createElement("span");
+          target.className = `run-target color-${entry.targetColor}`;
+          target.textContent = COLOR_NAMES[entry.targetColor];
+          targetCell.append(target);
+          row.append(targetCell);
+
+          const actualCell = document.createElement("td");
+          const actualWrap = document.createElement("div");
+          actualWrap.className = "run-actual-cell";
+          if (entry.actualSelection) {
+            const actual = document.createElement("span");
+            actual.className = `run-actual color-${entry.actualSelection}`;
+            actual.textContent = COLOR_NAMES[entry.actualSelection];
+            actualWrap.append(actual);
+            if (entry.outcome.switchable && entry.outcome.winners.length === 2) {
+              const switchButton = document.createElement("button");
+              const otherWinner = entry.outcome.winners.find(color => color !== entry.actualSelection);
+              switchButton.className = "run-tie-switch";
+              switchButton.type = "button";
+              switchButton.textContent = "Switch";
+              switchButton.title = `Switch this run winner to ${COLOR_NAMES[otherWinner]}`;
+              switchButton.setAttribute("aria-label", `Switch run ${index + 1} winner from ${COLOR_NAMES[entry.actualSelection]} to ${COLOR_NAMES[otherWinner]}`);
+              switchButton.addEventListener("click", () => {
+                entry.actualSelection = otherWinner;
+                renderRunListing();
+              });
+              actualWrap.append(switchButton);
+            }
+          } else {
+            actualWrap.textContent = "—";
+          }
+          actualCell.append(actualWrap);
+          row.append(actualCell);
+
+          const cellsCell = document.createElement("td");
+          const sequence = document.createElement("div");
+          sequence.className = "run-color-sequence";
+          sequence.setAttribute("aria-label", `Cell sequence: ${entry.cells.map(color => color ? COLOR_NAMES[color] : "unknown").join(", ")}`);
+          const pairNumbers = new Map(entry.doublePairNumbers || []);
+          entry.cells.forEach((color, cellIndex) => {
+            const chip = document.createElement("span");
+            chip.className = color ? `run-color-chip color-${color}` : "run-color-chip is-unknown";
+            chip.textContent = color || "?";
+            const pairNumber = pairNumbers.get(cellIndex);
+            if (pairNumber !== undefined) {
+              chip.classList.add("is-double");
+              chip.dataset.doubleSequence = String(pairNumber);
+            }
+            chip.title = `${color ? COLOR_NAMES[color] : "Not entered"}${pairNumber !== undefined ? ` · Double input pair ${pairNumber}` : ""}`;
+            sequence.append(chip);
+          });
+          cellsCell.append(sequence);
+          row.append(cellsCell);
+
+          const tallyCell = document.createElement("td");
+          const cellTally = document.createElement("div");
+          cellTally.className = "run-cell-tally";
+          ["R", "B", "Y"].forEach(color => {
+            const count = document.createElement("span");
+            count.className = `run-cell-count color-${color}`;
+            count.textContent = `${color} ${entry.tally[color]}`;
+            count.title = `${COLOR_NAMES[color]} cells entered: ${entry.tally[color]}`;
+            cellTally.append(count);
+          });
+          tallyCell.append(cellTally);
+          row.append(tallyCell);
+
+          const resultCell = document.createElement("td");
+          const result = document.createElement("div");
+          result.className = "run-result";
+          const status = document.createElement("strong");
+          status.className = `run-status ${entry.status}`;
+          status.textContent = entry.status.replace(/-/g, " ").toUpperCase();
+          result.append(status);
+          resultCell.append(result);
+          row.append(resultCell);
+          runListingBody.append(row);
+        });
+        updateEnterButton(currentRunAssessment?.status || null);
+      }
+
+      function recordRun() {
+        if (enterButton.disabled || !currentRunAssessment || runEntries.length >= MAX_RUNS) return;
+        const { rulePlan, status } = currentRunAssessment;
+        if (!status) return;
+        const tally = { R: 0, B: 0, Y: 0 };
+        cells.forEach(color => { if (color) tally[color] += 1; });
+        const outcome = getRecordedOutcome(status, rulePlan);
+        const actualSelection = outcome.winners.length
+          ? outcome.winners[Math.floor(Math.random() * outcome.winners.length)]
+          : null;
+
+        runEntries.push({
+          targetColor,
+          cells: cells.slice(),
+          doublePairNumbers: [...doublePairNumbers.entries()],
+          status,
+          tally,
+          outcome,
+          actualSelection
+        });
+        renderRunListing();
+
+        cells.fill(null);
+        doubleEntry = false;
+        doubleInputCells.clear();
+        doublePairNumbers.clear();
+        nextDoublePairNumber = 1;
+        history.length = 0;
+        targetColor = null;
+        updateBoard();
+        refreshLiveCalculation();
+      }
+
       function refreshLiveCalculation() {
         if (!targetColor) {
+          currentRunAssessment = null;
           const nextCell = cells.indexOf(null);
           const previewDoublePair = doubleEntry && nextCell >= 0 && nextCell < cells.length - 1 && cells[nextCell + 1] === null
             ? { start: nextCell }
             : null;
           showCompactRouteOutput(null, null, null, previewDoublePair);
           resultsPanel.hidden = true;
+          updateEnterButton(null);
           return;
         }
         const nextCell = cells.indexOf(null);
@@ -939,13 +1161,18 @@
         const doubleSummary = doublePair ? ` · Double on: cells ${doublePair.start + 1}–${doublePair.start + 2} paired` : "";
         const actualEmptyCount = cells.filter(color => !color).length;
         document.getElementById("inputSummary").textContent = `Grandmasters cells: ${cells.map(color => color || "?").join(" ")} · Target: ${COLOR_NAMES[targetColor]} · ${actualEmptyCount} open${doubleSummary}`;
-        displayDecision(doublePair?.overallAnalysis || analysis, targetColor, rulePlan);
+        const decisionAnalysis = doublePair?.overallAnalysis || analysis;
+        displayDecision(decisionAnalysis, targetColor, rulePlan);
         showRouteExample(analysis, targetColor, rulePlan, doublePair);
         showCellChoices(analysis, targetColor, rulePlan, doublePair);
         showFinalists(cells, analysis);
         resultsPanel.hidden = false;
+        const recordableStatus = getRecordableRunStatus(decisionAnalysis, rulePlan);
+        currentRunAssessment = recordableStatus ? { rulePlan, status: recordableStatus } : null;
+        updateEnterButton(recordableStatus);
       }
 
       updateBoard();
+      renderRunListing();
       refreshLiveCalculation();
     })();
