@@ -11,19 +11,21 @@
 - Grouped each tool's HTML and JavaScript files into its own folder and updated the site links.
 - Added an opening and troubleshooting guide explaining how to keep each HTML page paired with its JavaScript file.
 
-## 2026-12-08 — Color Selection testing updates
+## 2026-12-08 — Major Color Selection Algorithm update
+
+The new Listing and related improvements have moved from the temporary test build into the stable Color Selection Algorithm website. The public repository now contains the stable HTML and its paired JavaScript file; temporary testing files have been removed.
 
 ### Added and updated
 
-- Added the test-only inline build, plus an external-script test page and its matching JavaScript file under `testing/`.
-- Updated the Listing with an **Actual selection** for each run and a separate **Switch** button for each two-color tie or rerun outcome.
+- Added an **Actual selection** value to each Listing entry so the recorded winner is visible alongside the target color.
+- Added an individual **Switch** control for each two-color tie or rerun entry, allowing the recorded winner to be changed independently for each run.
 - Added large Red, Blue, and Yellow win totals. Counts display normally through 5, then use `5 (+extra)`.
-- Arranged the eight saved cells in two rows of four. Double-input cells keep their magenta animated outline and pair number in each saved run.
+- Arranged the eight saved cells in two rows of four. Double-input cells retain their animated magenta outline and pair number in each saved run.
 - Added **Reverse** to remove the newest saved run and **Erase** to clear all saved runs.
 - Kept long run histories scrolling inside the Listing on wide desktop layouts.
 
 ### Fixes
 
-- Reruns now record a winner in the Listing even when neither finalist matches the selected target. Matching finalists record their shared color; different non-target finalists receive a selectable winner with a per-run **Switch** button.
+- Reruns now record a winner even when neither finalist matches the selected target. Matching finalists record their shared color; different non-target finalists get a selectable winner and their own **Switch** control.
 - Saved double-input pair information with each run so the Listing highlights the correct cells and sequence numbers.
-- Synced the external-script test page's markup and styles with the inline test page so its JavaScript has all the required Listing elements.
+- Updated the stable page and JavaScript together so the production HTML includes all controls required by the promoted Listing behavior.
