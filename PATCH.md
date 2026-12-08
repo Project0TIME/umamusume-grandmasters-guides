@@ -29,3 +29,9 @@ The new Listing and related improvements have moved from the temporary test buil
 - Reruns now record a winner even when neither finalist matches the selected target. Matching finalists record their shared color; different non-target finalists get a selectable winner and their own **Switch** control.
 - Saved double-input pair information with each run so the Listing highlights the correct cells and sequence numbers.
 - Updated the stable page and JavaScript together so the production HTML includes all controls required by the promoted Listing behavior.
+
+## 2026-12-08 — Compatible standalone editions
+
+- Added a new Compatible/ folder with both websites as single-file HTML pages. Each page has its calculation JavaScript embedded, so it opens without a separate script file and can be saved for offline use.
+- Kept the paired HTML and JavaScript files in outputs/ for users who want to inspect or debug the calculation code.
+- Updated OPENING-GUIDE.md with download, extraction, and launch instructions for desktop, Android, and iPhone/iPad, including what to try if a mobile browser blocks local HTML pages.
