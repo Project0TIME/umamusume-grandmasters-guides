@@ -245,28 +245,35 @@
     .run-tally-card.color-R span, .run-tally-card.color-R strong { color: var(--red); }
     .run-tally-card.color-B span, .run-tally-card.color-B strong { color: var(--blue); }
     .run-tally-card.color-Y span, .run-tally-card.color-Y strong { color: var(--yellow); }
-    .run-listing-scroll { max-height: min(34vh, 340px); overflow: auto; border: 1px solid var(--line); border-radius: 8px; }
+    .run-listing-data { min-width: 0; overflow-x: auto; border: 1px solid var(--line); border-radius: 8px; background: rgba(9, 17, 29, .45); }
+    .run-listing-columns { display: grid; grid-template-columns: 5fr 11fr 15fr 22fr 20fr 27fr; min-width: 520px; align-items: center; border-bottom: 1px solid var(--line); background: #17263b; color: var(--muted); font-size: 9px; font-weight: 700; }
+    .run-listing-columns span { min-width: 0; padding: 5px 6px; overflow-wrap: anywhere; }
+    .run-listing-scroll { min-width: 520px; max-height: min(34vh, 340px); overflow-y: auto; overflow-x: hidden; }
+    .run-listing-data, .run-listing-scroll { scrollbar-width: thin; scrollbar-color: rgba(154, 177, 206, .42) transparent; }
+    .run-listing-data::-webkit-scrollbar, .run-listing-scroll::-webkit-scrollbar { width: 8px; height: 8px; }
+    .run-listing-data::-webkit-scrollbar-track, .run-listing-scroll::-webkit-scrollbar-track { background: transparent; }
+    .run-listing-data::-webkit-scrollbar-thumb, .run-listing-scroll::-webkit-scrollbar-thumb { border: 2px solid transparent; border-radius: 999px; background-color: rgba(154, 177, 206, .42); background-clip: padding-box; }
+    .run-listing-data::-webkit-scrollbar-thumb:hover, .run-listing-scroll::-webkit-scrollbar-thumb:hover { background-color: rgba(180, 199, 223, .62); }
     .run-listing-table { width: 100%; min-width: 520px; border-collapse: collapse; table-layout: fixed; }
     .run-listing-table th, .run-listing-table td { padding: 5px 6px; border-bottom: 1px solid rgba(67, 87, 113, .38); text-align: left; vertical-align: middle; overflow-wrap: anywhere; }
-    .run-listing-table thead th { position: sticky; top: 0; z-index: 1; background: #17263b; color: var(--muted); font-size: 9px; }
     .run-listing-table tbody td { font-size: 9px; }
     .run-listing-table tbody tr:last-child td { border-bottom: 0; }
-    .run-listing-table th:nth-child(1) { width: 5%; }
-    .run-listing-table th:nth-child(2) { width: 11%; }
-    .run-listing-table th:nth-child(3) { width: 15%; }
-    .run-listing-table th:nth-child(4) { width: 22%; }
-    .run-listing-table th:nth-child(5) { width: 20%; }
-    .run-listing-table th:nth-child(6) { width: 27%; }
-    .run-color-sequence { display: grid; grid-template-columns: repeat(4, minmax(16px, max-content)); grid-auto-rows: minmax(18px, auto); align-items: center; justify-content: start; gap: 5px 3px; }
+    .run-listing-table td:nth-child(1) { width: 5%; }
+    .run-listing-table td:nth-child(2) { width: 11%; }
+    .run-listing-table td:nth-child(3) { width: 15%; }
+    .run-listing-table td:nth-child(4) { width: 22%; }
+    .run-listing-table td:nth-child(5) { width: 20%; }
+    .run-listing-table td:nth-child(6) { width: 27%; }
+    .run-color-sequence { display: grid; grid-template-columns: repeat(4, minmax(16px, max-content)); grid-auto-rows: minmax(24px, auto); align-items: center; justify-content: start; gap: 3px; }
     .run-cell-tally { display: flex; flex-wrap: wrap; align-items: center; gap: 3px; }
     .run-color-chip, .run-cell-count { display: inline-grid; min-width: 16px; height: 18px; place-items: center; padding: 0 3px; border-radius: 4px; font-size: 9px; font-weight: 900; }
     .run-color-chip.color-R, .run-cell-count.color-R { color: var(--red); background: rgba(255, 104, 119, .14); }
     .run-color-chip.color-B, .run-cell-count.color-B { color: var(--blue); background: rgba(112, 166, 255, .14); }
     .run-color-chip.color-Y, .run-cell-count.color-Y { color: var(--yellow); background: rgba(255, 209, 102, .14); }
     .run-color-chip.is-unknown { color: var(--muted); background: rgba(255,255,255,.07); }
-    .run-color-chip.is-double { position: relative; margin-top: 7px; }
+    .run-color-chip.is-double { position: relative; height: 24px; box-sizing: border-box; padding: 0 3px 1px; place-items: end center; }
     .run-color-chip.is-double::after { position: absolute; inset: 0; z-index: 2; border-radius: 4px; background-image: repeating-linear-gradient(90deg, var(--magenta) 0 6px, transparent 6px 12px), repeating-linear-gradient(180deg, var(--magenta) 0 6px, transparent 6px 12px), repeating-linear-gradient(270deg, var(--magenta) 0 6px, transparent 6px 12px), repeating-linear-gradient(0deg, var(--magenta) 0 6px, transparent 6px 12px); background-size: 200% 1.5px, 1.5px 200%, 200% 1.5px, 1.5px 200%; background-repeat: no-repeat; background-position: left 0 top 0, right 0 top 0, right 0 bottom 0, left 0 bottom 0; content: ""; pointer-events: none; animation: double-dash-flow 1s linear infinite; }
-    .run-color-chip.is-double::before { position: absolute; top: -7px; right: -3px; z-index: 3; padding: 1px 3px; border: 1px solid rgba(232, 121, 255, .62); border-radius: 4px; background: rgba(48, 25, 57, .95); color: #f5c2ff; content: attr(data-double-sequence); font-size: 7px; font-weight: 900; line-height: 1; pointer-events: none; }
+    .run-color-chip.is-double::before { position: absolute; top: 1px; left: 50%; z-index: 3; padding: 1px 3px; border: 1px solid rgba(232, 121, 255, .62); border-radius: 4px; background: rgba(48, 25, 57, .95); color: #f5c2ff; content: attr(data-double-sequence); font-size: 7px; font-weight: 900; line-height: 1; pointer-events: none; transform: translateX(-50%); }
     @media (prefers-reduced-motion: reduce) { .run-color-chip.is-double::after { animation: none; } }
     .run-target { font-weight: 900; }
     .run-actual-cell { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; }
@@ -357,7 +364,7 @@
     @media (min-width: 621px) and (min-aspect-ratio: 16/9) {
       #enterButton { display: inline-flex; }
       .run-listing { display: block; }
-      .run-listing-scroll { max-height: min(22vh, 220px); overflow: auto; overscroll-behavior: contain; }
+      .run-listing-scroll { max-height: min(22vh, 220px); overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; }
     }
     @media (max-width: 620px) {
       .desktop-workspace { display: block; }
@@ -492,15 +499,15 @@
           </div>
           <p class="run-listing-note">Enter records the current outcome. Ties and reruns with two finalist colors get a random winner; use Switch to change it. ? marks empty cells.</p>
           <div class="run-tally-summary" id="runTallySummary" aria-label="Overall winner tally"></div>
-          <div class="run-listing-scroll">
-            <table class="run-listing-table">
-              <thead>
-                <tr><th scope="col">#</th><th scope="col">Target</th><th scope="col">Actual selection</th><th scope="col">8 cells</th><th scope="col">Tally</th><th scope="col">Result</th></tr>
-              </thead>
+          <div class="run-listing-data">
+            <div class="run-listing-columns" id="runListingColumns"><span>#</span><span>Target</span><span>Actual selection</span><span>8 cells</span><span>Tally</span><span>Result</span></div>
+            <div class="run-listing-scroll">
+              <table class="run-listing-table" aria-label="Listing data" aria-describedby="runListingColumns">
               <tbody id="runListingBody">
                 <tr><td class="run-empty-row" colspan="6">No runs listed yet.</td></tr>
               </tbody>
-            </table>
+              </table>
+            </div>
           </div>
         </section>
         <section class="rules-panel" id="algorithmRules" aria-labelledby="algorithmRulesHeading" hidden>
