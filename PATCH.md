@@ -10,3 +10,20 @@
 - Moved each website's JavaScript into a separate `.js` file and linked it from the matching HTML page.
 - Grouped each tool's HTML and JavaScript files into its own folder and updated the site links.
 - Added an opening and troubleshooting guide explaining how to keep each HTML page paired with its JavaScript file.
+
+## 2026-12-08 — Color Selection testing updates
+
+### Added and updated
+
+- Added the test-only inline build, plus an external-script test page and its matching JavaScript file under `testing/`.
+- Updated the Listing with an **Actual selection** for each run and a separate **Switch** button for each two-color tie or rerun outcome.
+- Added large Red, Blue, and Yellow win totals. Counts display normally through 5, then use `5 (+extra)`.
+- Arranged the eight saved cells in two rows of four. Double-input cells keep their magenta animated outline and pair number in each saved run.
+- Added **Reverse** to remove the newest saved run and **Erase** to clear all saved runs.
+- Kept long run histories scrolling inside the Listing on wide desktop layouts.
+
+### Fixes
+
+- Reruns now record a winner in the Listing even when neither finalist matches the selected target. Matching finalists record their shared color; different non-target finalists receive a selectable winner with a per-run **Switch** button.
+- Saved double-input pair information with each run so the Listing highlights the correct cells and sequence numbers.
+- Synced the external-script test page's markup and styles with the inline test page so its JavaScript has all the required Listing elements.
