@@ -43,3 +43,9 @@ The new Listing and related improvements have moved from the temporary test buil
 - When cell 1 is a different color and the target must reach cell 5, the choice table now labels the target color **MUST**.
 - Changed the desktop workspace split to 40:60, giving the input/listing column 40% and the live guidance column 60%. Narrower layouts keep their existing responsive behavior.
 - Updated the paired output HTML/JavaScript and the self-contained Compatible HTML page so the repository editions stay in sync.
+
+## 2026-12-12 — Separate stylesheets in outputs
+
+- Moved the Color Selection Algorithm and Attribute Calculator styles into standalone `.css` files inside their existing `outputs/` folders.
+- Each output website now has three neighboring files: HTML, CSS, and JavaScript. The HTML links to its local stylesheet and calculation script.
+- Updated the opening guide, repository README, and outputs README to explain the three-file layout and keep-together requirement.

@@ -11,12 +11,12 @@ The color route and attribute points are calculated independently. The color rou
 
 ## Open the tools
 
-Open [`index.html`](index.html) in a browser, then choose a tool. No build step or external libraries are required; each tool's folder contains its HTML page and matching JavaScript file.
+Open [`index.html`](index.html) in a browser, then choose a tool. No build step or external libraries are required; each tool's folder in `outputs/` contains its HTML, CSS, and JavaScript files. Keep the three files together.
 
 ## Files
 
-- [`outputs/color-selection-algorithm/`](outputs/color-selection-algorithm/) — color route page and calculation script
-- [`outputs/attribute-calculator/`](outputs/attribute-calculator/) — attribute point calculator page and script
+- [`outputs/color-selection-algorithm/`](outputs/color-selection-algorithm/) — color route page, stylesheet, and calculation script
+- [`outputs/attribute-calculator/`](outputs/attribute-calculator/) — attribute point calculator page, stylesheet, and script
 
 This is an unofficial fan-made guide. Umamusume and Grandmasters are referenced to identify the game and career this project supports.
 

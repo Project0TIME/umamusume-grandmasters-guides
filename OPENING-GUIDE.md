@@ -3,7 +3,7 @@
 This repository provides two ways to use the websites:
 
 - **Compatible/** contains self-contained HTML pages with their JavaScript built in. Use these on mobile or when you want a single file that opens without a separate script.
-- **outputs/** contains the original HTML and JavaScript pairs. Use these when you want to inspect or debug the website code. Keep each pair together in its folder.
+- **outputs/** contains separate HTML, CSS, and JavaScript files for each website. Use these when you want to inspect or debug the code. Keep all three files together in the website folder.
 
 ## Open on a computer
 
@@ -15,10 +15,10 @@ This repository provides two ways to use the websites:
 
 The Compatible pages are standalone. Their calculation scripts are embedded in the HTML, so you do not need to download or place a separate JavaScript file beside them. They also work offline after you download them.
 
-For debugging, open the matching HTML file in outputs/ and keep its JavaScript file in the same folder with its original name:
+For debugging, open the HTML file in outputs/ and keep its matching CSS and JavaScript files in the same folder with their original names:
 
-- outputs/color-selection-algorithm/color-selection-algorithm.html with color-selection-algorithm.js
-- outputs/attribute-calculator/tournament-odds.html with tournament-odds.js
+- outputs/color-selection-algorithm/: color-selection-algorithm.html, color-selection-algorithm.css, and color-selection-algorithm.js
+- outputs/attribute-calculator/: tournament-odds.html, tournament-odds.css, and tournament-odds.js
 
 Do not open a JavaScript file directly. GitHub's file view displays source code; it does not run the website.
 
@@ -40,6 +40,6 @@ The Compatible pages need no separate JavaScript download and can be used offlin
 
 ## If a page opens but does not work
 
-For an outputs page, the usual cause is that its HTML cannot find the matching JavaScript file. Make sure both files remain in the same tool folder and keep their names unchanged. If either file is missing, download and extract the complete repository ZIP again.
+For an outputs page, the usual cause is that its HTML cannot find the matching CSS or JavaScript file. Make sure all three files remain in the same tool folder and keep their names unchanged. If one is missing, download and extract the complete repository ZIP again.
 
 For a self-contained page in Compatible/, no paired script is needed. If your browser blocks local pages, serve the extracted repository with a local web server instead. On a computer, open a terminal in the extracted repository folder and run: python -m http.server 8000. Then open http://localhost:8000 in that browser.
