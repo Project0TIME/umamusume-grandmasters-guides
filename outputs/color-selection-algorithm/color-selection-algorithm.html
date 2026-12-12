@@ -40,7 +40,7 @@
       background: linear-gradient(155deg, rgba(24, 39, 60, .98), rgba(16, 27, 43, .98));
       box-shadow: 0 16px 44px rgba(0, 0, 0, .18);
     }
-    .desktop-workspace { display: grid; grid-template-columns: minmax(0, .92fr) minmax(0, 1.08fr); align-items: start; gap: 14px; }
+    .desktop-workspace { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); align-items: start; gap: 14px; }
     .input-column { display: flex; min-width: 0; flex-direction: column; gap: 10px; }
     .setup, .results { padding: 18px; }
     .service-panel { position: relative; min-width: 0; padding: 14px; }
@@ -221,6 +221,7 @@
     .choice-color-Y { color: var(--yellow); }
     .choice-status { display: block; max-width: 100%; font-size: 8px; font-weight: 900; letter-spacing: .025em; line-height: 1.15; white-space: normal; overflow-wrap: anywhere; }
     .choice-status.safe, .choice-status.go { color: var(--green); }
+    .choice-status.optional { color: var(--blue); }
     .choice-status.recommended { color: var(--green); }
     .choice-status.not-recommended { color: var(--red); }
     .choice-status.tie { color: var(--yellow); }

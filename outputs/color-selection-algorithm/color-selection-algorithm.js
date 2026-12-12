@@ -713,11 +713,32 @@
         });
       }
 
+      function getCellFiveOptionalRule(pickedColor, currentCells) {
+        const firstFour = currentCells.slice(0, 4);
+        if (firstFour[0] !== pickedColor) return null;
+        const allColors = ["R", "B", "Y"];
+        if (firstFour.every(color => color === pickedColor)) {
+          return { type: "all", colors: allColors, reason: "cells 1–4 all match target" };
+        }
+        if (firstFour.slice(0, 3).every(color => color === pickedColor) && firstFour[3] === null) {
+          return { type: "all", colors: allColors, reason: "cell 4 can still match target" };
+        }
+        const targetCount = firstFour.filter(color => color === pickedColor).length;
+        const otherColors = [...new Set(firstFour.filter(color => color && color !== pickedColor))];
+        if (firstFour.every(Boolean) && targetCount === 3 && otherColors.length === 1) {
+          const thirdColor = allColors.find(color => color !== pickedColor && color !== otherColors[0]);
+          return { type: "limited", colors: [pickedColor, thirdColor], otherColor: otherColors[0], thirdColor };
+        }
+        return null;
+      }
+
       function showCellChoices(analysis, pickedColor, rulePlan, doublePair = null) {
         const note = document.getElementById("cellChoicesNote");
         const grid = document.getElementById("cellRoutes");
         const section = document.getElementById("cellChoicesSection");
         grid.replaceChildren();
+        const calculationCells = doublePair?.simulatedCells || cells;
+        const optionalFifthRule = getCellFiveOptionalRule(pickedColor, calculationCells);
         if (rulePlan.type === "rerun") {
           section.hidden = true;
           note.textContent = "";
@@ -733,7 +754,11 @@
           return;
         }
 
-        if (rulePlan.type === "matching-finalists") {
+        if (optionalFifthRule?.type === "all") {
+          note.textContent = `Cell 5 is optional: ${optionalFifthRule.reason}. All three colors are allowed there.`;
+        } else if (optionalFifthRule?.type === "limited") {
+          note.textContent = `Cell 5 may be ${COLOR_NAMES[pickedColor]} or ${COLOR_NAMES[optionalFifthRule.thirdColor]}; avoid ${COLOR_NAMES[optionalFifthRule.otherColor]}.`;
+        } else if (rulePlan.type === "matching-finalists") {
           note.textContent = `Set any missing finalist cells to ${COLOR_NAMES[pickedColor]}; all other empty cells are free.`;
         } else {
           const denominator = analysis.routesByCell.get(analysis.emptyIndices[0]).R.total;
@@ -742,7 +767,6 @@
         if (doublePair) note.textContent += doublePair.options.length === 3
           ? ` Cells ${doublePair.start + 1} and ${doublePair.start + 2} are free as a pair; one color fills both.`
           : ` Double links cells ${doublePair.start + 1} and ${doublePair.start + 2}; both take the same color.`;
-        const calculationCells = doublePair?.simulatedCells || cells;
         const freeRuleActive = (calculationCells[0] === pickedColor) !== (calculationCells[4] === pickedColor);
 
         [[0, 1, 2, 3], [4, 5, 6, 7]].forEach((cellIndices, groupIndex) => {
@@ -784,6 +808,9 @@
                 ? rulePlan.freeIndices.includes(index)
                 : freeRuleActive && analysis.freeIndices.includes(index);
             const isFree = isFreeDoublePair || (!isDoublePairMember && isFreeSingleCell);
+            const optionalFifth = index === 4 && calculationCells[4] === null && optionalFifthRule;
+            const mustFifth = index === 4 && calculationCells[4] === null && calculationCells[0] !== null && calculationCells[0] !== pickedColor &&
+              rulePlan.type === "domination" && rulePlan.cells?.[4] === pickedColor;
             const label = document.createElement("th");
             label.scope = "row";
             label.textContent = `Cell ${index + 1}`;
@@ -807,6 +834,20 @@
                 status = "FREE";
                 statusClass = "free";
                 detailText = "same outcome";
+              } else if (optionalFifth) {
+                if (optionalFifth.colors.includes(color)) {
+                  status = "OPTIONAL";
+                  statusClass = "optional";
+                  detailText = optionalFifth.reason || "early target lead";
+                } else {
+                  status = "AVOID";
+                  statusClass = "avoid";
+                  detailText = "existing competing color";
+                }
+              } else if (mustFifth) {
+                status = color === pickedColor ? "MUST" : "AVOID";
+                statusClass = color === pickedColor ? "go" : "avoid";
+                detailText = color === pickedColor ? "cell 1 differs from target" : "finalist must match target";
               } else if (requiredFinalist) {
                 status = color === pickedColor ? "REQUIRED" : "AVOID";
                 statusClass = color === pickedColor ? "go" : "avoid";
