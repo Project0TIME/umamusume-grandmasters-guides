@@ -35,3 +35,11 @@ The new Listing and related improvements have moved from the temporary test buil
 - Added a new Compatible/ folder with both websites as single-file HTML pages. Each page has its calculation JavaScript embedded, so it opens without a separate script file and can be saved for offline use.
 - Kept the paired HTML and JavaScript files in outputs/ for users who want to inspect or debug the calculation code.
 - Updated OPENING-GUIDE.md with download, extraction, and launch instructions for desktop, Android, and iPhone/iPad, including what to try if a mobile browser blocks local HTML pages.
+
+## 2026-12-12 — Stable color algorithm and desktop layout
+
+- Promoted the latest cell-five guidance from the testing build to both stable Color Selection Algorithm editions.
+- When the target color is in cell 1 and the first four cells meet the new early-lead condition, cell 5 now shows the allowed choices as **OPTIONAL** in blue; if all first four are the target color (or the first three match and cell 4 is still open), all three colors are optional.
+- When cell 1 is a different color and the target must reach cell 5, the choice table now labels the target color **MUST**.
+- Changed the desktop workspace split to 40:60, giving the input/listing column 40% and the live guidance column 60%. Narrower layouts keep their existing responsive behavior.
+- Updated the paired output HTML/JavaScript and the self-contained Compatible HTML page so the repository editions stay in sync.
