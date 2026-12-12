@@ -1,6 +1,6 @@
 # Browser tools
 
-Each tool has its own folder containing the HTML page and its matching JavaScript file.
+Each tool folder contains three separate files: an HTML page, a CSS stylesheet, and a JavaScript calculation file. Keep all three together so the page can load its design and calculations.
 
-- [`color-selection-algorithm/`](color-selection-algorithm/) — bracket route guidance.
-- [`attribute-calculator/`](attribute-calculator/) — attribute point calculator.
+- [`color-selection-algorithm/`](color-selection-algorithm/) — `color-selection-algorithm.html`, `color-selection-algorithm.css`, and `color-selection-algorithm.js` for bracket route guidance.
+- [`attribute-calculator/`](attribute-calculator/) — `tournament-odds.html`, `tournament-odds.css`, and `tournament-odds.js` for attribute point calculation.
